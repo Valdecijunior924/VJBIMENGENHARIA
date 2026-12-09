@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizador BIM 3D (IFC) | VJ BIM Engenharia e Projetos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.180.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.180.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script src="https://unpkg.com/web-ifc@0.0.81/web-ifc-api-iife.js"></script>
+    <style>
+        :root {
+            --bg-dark: #09090b;
+            --bg-panel: #111114;
+            --bg-elevated: #18181b;
+            --border: #27272a;
+            --text: #fafafa;
+            --text-muted: #a1a1aa;
+            --accent: #16a34a;
+            --accent-hover: #15803d;
+            --info: #38bdf8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+        }
+        .viewer-app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+        /* Top Header */
+        .viewer-header {
+            height: 60px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1rem;
+            gap: 1rem;
+            z-index: 20;
+            flex-shrink: 0;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            min-width: 0;
+        }
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+            color: var(--text);
+            flex-shrink: 0;
+        }
+        .header-logo img {
+            height: 30px;
+            width: auto;
+            filter: brightness(0) invert(1);
+        }
+        .header-divider {
+            width: 1px;
+            height: 24px;
+            background: var(--border);
+            flex-shrink: 0;
+        }
+        .header-title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            min-width: 0;
+        }
+        .header-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .model-badge {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            padding: 0.22rem 0.65rem;
+            border-radius: 999px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 280px;
+        }
+        .model-badge.loaded {
+            color: #86efac;
+            border-color: rgba(22, 163, 74, 0.4);
+            background: rgba(22, 163, 74, 0.12);
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+        .btn-v {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            height: 36px;
+            padding: 0 0.85rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .btn-v:hover { background: #27272a; border-color: #3f3f46; }
+        .btn-v.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+        .btn-v.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+        .btn-v svg { width: 15px; height: 15px; }
+
+        /* Main Workspace */
+        .viewer-main {
+            position: relative;
+            flex: 1;
+            display: flex;
+            min-height: 0;
+        }
+        .viewport-container {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+            background: radial-gradient(circle at 50% 35%, #1c1f26 0%, #09090b 80%);
+        }
+        #three-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+
+        /* Floating Toolbar */
+        .floating-toolbar {
+            position: absolute;
+            bottom: 1.25rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.4rem;
+            background: rgba(17, 17, 20, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+            z-index: 15;
+            max-width: calc(100vw - 2rem);
+            overflow-x: auto;
+        }
+        .tool-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            height: 36px;
+            padding: 0 0.7rem;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+        .tool-btn:hover { color: var(--text); background: var(--bg-elevated); }
+        .tool-btn.active {
+            color: #fff;
+            background: rgba(22, 163, 74, 0.22);
+            border-color: rgba(22, 163, 74, 0.55);
+        }
+        .tool-btn svg { width: 16px; height: 16px; }
+        .tool-sep {
+            width: 1px;
+            height: 22px;
+            background: var(--border);
+            margin: 0 0.15rem;
+            flex-shrink: 0;
+        }
+
+        /* Section Plane Slider Bar */
+        .section-bar {
+            position: absolute;
+            bottom: 4.75rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.55rem 0.9rem;
+            background: rgba(17, 17, 20, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            z-index: 15;
+            font-size: 0.8rem;
+        }
+        .section-bar.visible { display: flex; }
+        .section-bar input[type="range"] {
+            width: 170px;
+            accent-color: var(--accent);
+        }
+
+        /* Coordinate / Measure HUD */
+        .hud-status {
+            position: absolute;
+            top: 0.85rem;
+            left: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            z-index: 12;
+            pointer-events: none;
+        }
+        .hud-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.7rem;
+            background: rgba(17, 17, 20, 0.82);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+        .hud-pill strong { color: var(--text); }
+
+        /* Dropzone Overlay */
+        .dropzone-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: rgba(9, 9, 11, 0.86);
+            backdrop-filter: blur(6px);
+            z-index: 18;
+            transition: opacity 0.2s;
+        }
+        .dropzone-overlay.hidden { display: none; }
+        .dropzone-overlay.drag-over .dropzone-card {
+            border-color: var(--accent);
+            background: rgba(22, 163, 74, 0.08);
+        }
+        .dropzone-card {
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            padding: 2.5rem 2rem;
+            background: var(--bg-panel);
+            border: 2px dashed #3f3f46;
+            border-radius: 16px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .dropzone-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 1.1rem;
+            border-radius: 14px;
+            background: rgba(22, 163, 74, 0.14);
+            color: #4ade80;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .dropzone-icon svg { width: 28px; height: 28px; }
+        .dropzone-card h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+        .dropzone-card p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.4rem; line-height: 1.5; }
+        .dropzone-note {
+            margin-top: 1.1rem;
+            font-size: 0.76rem;
+            color: #71717a;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.85rem;
+            background: rgba(9, 9, 11, 0.82);
+            backdrop-filter: blur(4px);
+            z-index: 25;
+        }
+        .loading-overlay.visible { display: flex; }
+        .spinner {
+            width: 38px;
+            height: 38px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { font-size: 0.9rem; font-weight: 600; }
+
+        /* Side Panel */
+        .side-panel {
+            width: 330px;
+            background: var(--bg-panel);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 16;
+            flex-shrink: 0;
+        }
+        .side-panel.collapsed { display: none; }
+        .panel-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-bottom: 1px solid var(--border);
+        }
+        .panel-tab {
+            padding: 0.7rem 0.5rem;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .panel-tab.active {
+            color: var(--text);
+            border-bottom-color: var(--accent);
+            background: rgba(255,255,255,0.02);
+        }
+        .panel-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.9rem;
+        }
+        .panel-pane { display: none; }
+        .panel-pane.active { display: block; }
+        .panel-empty {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 2rem 1rem;
+            line-height: 1.5;
+        }
+
+        /* Categories List */
+        .cat-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0.6rem;
+            border-radius: 8px;
+            margin-bottom: 0.35rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+        }
+        .cat-left {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 0;
+        }
+        .cat-left input { accent-color: var(--accent); cursor: pointer; }
+        .cat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+        .cat-count {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            background: var(--bg-dark);
+            padding: 0.12rem 0.45rem;
+            border-radius: 999px;
+        }
+
+        /* Properties */
+        .prop-group {
+            margin-bottom: 1rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .prop-group-title {
+            padding: 0.5rem 0.75rem;
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid var(--border);
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #4ade80;
+        }
+        .prop-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.6rem;
+            padding: 0.42rem 0.75rem;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 0.76rem;
+        }
+        .prop-row:last-child { border-bottom: none; }
+        .prop-k { color: var(--text-muted); flex-shrink: 0; }
+        .prop-v { color: var(--text); text-align: right; word-break: break-word; font-weight: 500; }
+
+        /* Search */
+        .search-input {
+            width: 100%;
+            height: 36px;
+            padding: 0 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.82rem;
+            margin-bottom: 0.75rem;
+        }
+        .search-result-item {
+            padding: 0.5rem 0.65rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            margin-bottom: 0.35rem;
+            cursor: pointer;
+            font-size: 0.78rem;
+        }
+        .search-result-item:hover { border-color: var(--accent); }
+        .search-result-type { font-size: 0.7rem; color: #4ade80; font-weight: 600; }
+
+        .error-banner {
+            display: none;
+            position: absolute;
+            top: 0.85rem;
+            right: 0.85rem;
+            max-width: 380px;
+            padding: 0.85rem 1rem;
+            background: #450a0a;
+            border: 1px solid #dc2626;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            z-index: 30;
+        }
+        .error-banner.visible { display: block; }
+
+        @media (max-width: 768px) {
+            .header-title, .header-divider { display: none; }
+            .side-panel {
+                position: absolute;
+                right: 0;
+                top: 0;
+                bottom: 0;
+                width: min(320px, 88vw);
+            }
+            .btn-v span.hide-sm, .tool-btn span.hide-sm { display: none; }
+        }
+
+        /* Embed mode (in-page modal) */
+        body.embed-mode .viewer-header {
+            height: 44px;
+            padding: 0 0.75rem;
+            background: #141418;
+        }
+        body.embed-mode .header-logo,
+        body.embed-mode .header-divider,
+        body.embed-mode .header-title,
+        body.embed-mode #btnBackPortfolio {
+            display: none;
+        }
+        body.embed-mode .btn-v {
+            height: 30px;
+            padding: 0 0.65rem;
+            font-size: 0.76rem;
+        }
+        body.embed-mode .floating-toolbar {
+            bottom: 0.85rem;
+        }
+        body.embed-mode .section-bar {
+            bottom: 4.1rem;
+        }
+
+        /* Embed compact mode (project modal stage) */
+        body.embed-compact .side-panel {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 270px;
+            box-shadow: -12px 0 30px rgba(0, 0, 0, 0.55);
+        }
+    </style>
+</head>
+<body>
+    <div class="viewer-app">
+        <header class="viewer-header">
+            <div class="header-left">
+                <a href="index.html" class="header-logo" title="Voltar ao Portfólio">
+                    <img src="logo_VJBIM.png" alt="VJ BIM">
+                </a>
+                <div class="header-divider"></div>
+                <div class="header-title-group">
+                    <span class="header-title">Visualizador BIM 3D</span>
+                    <span class="model-badge" id="modelBadge">Nenhum modelo carregado</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <input type="file" id="ifcFileInput" accept=".ifc" hidden>
+                <button class="btn-v primary" id="btnOpenIfc">
+                    <i data-lucide="upload"></i>
+                    <span>Abrir .IFC</span>
+                </button>
+                <button class="btn-v" id="btnTogglePanel" title="Painel de Propriedades e Categorias">
+                    <i data-lucide="panel-right"></i>
+                    <span class="hide-sm">Painel</span>
+                </button>
+                <a href="index.html#portfolio" class="btn-v" id="btnBackPortfolio">
+                    <i data-lucide="arrow-left"></i>
+                    <span class="hide-sm">Portfólio</span>
+                </a>
+            </div>
+        </header>
+
+        <main class="viewer-main">
+            <div class="viewport-container" id="viewportContainer">
+                <canvas id="three-canvas"></canvas>
+
+                <div class="hud-status" id="hudStatus" style="display:none;">
+                    <div class="hud-pill" id="hudElements">Elementos: <strong>0</strong></div>
+                    <div class="hud-pill" id="hudMeasure" style="display:none;">Distância: <strong id="hudMeasureVal">—</strong></div>
+                </div>
+
+                <div class="error-banner" id="errorBanner"></div>
+
+                <!-- Dropzone Inicial -->
+                <div class="dropzone-overlay" id="dropzone">
+                    <div class="dropzone-card">
+                        <div class="dropzone-icon">
+                            <i data-lucide="box"></i>
+                        </div>
+                        <h2>Visualizador IFC 3D</h2>
+                        <p>Arraste um arquivo <strong>.ifc</strong> (IFC2x3 ou IFC4) aqui ou selecione do seu dispositivo para inspecionar o modelo BIM em 3D.</p>
+                        <button class="btn-v primary" id="dzSelectBtn" style="margin:0 auto; height:42px; padding:0 1.4rem; font-size:0.9rem;">
+                            <i data-lucide="folder-open"></i>
+                            <span>Selecionar arquivo .ifc</span>
+                        </button>
+                        <div class="dropzone-note">
+                            Processamento 100% no navegador · Nenhum arquivo é enviado a servidor
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading -->
+                <div class="loading-overlay" id="loadingOverlay">
+                    <div class="spinner"></div>
+                    <div class="loading-text" id="loadingText">Carregando modelo IFC...</div>
+                </div>
+
+                <!-- Barra do Plano de Corte -->
+                <div class="section-bar" id="sectionBar">
+                    <span>Corte Horizontal (Y):</span>
+                    <input type="range" id="sectionSlider" min="0" max="100" value="100">
+                    <span id="sectionValue">100%</span>
+                </div>
+
+                <!-- Barra de Ferramentas Flutuante -->
+                <div class="floating-toolbar" id="toolbar">
+                    <button class="tool-btn" id="btnViewIso" title="Vista Isométrica"><i data-lucide="box"></i><span class="hide-sm">Iso</span></button>
+                    <button class="tool-btn" id="btnViewTop" title="Vista Superior"><i data-lucide="arrow-down-to-line"></i><span class="hide-sm">Topo</span></button>
+                    <button class="tool-btn" id="btnViewFront" title="Vista Frontal"><i data-lucide="square"></i><span class="hide-sm">Frente</span></button>
+                    <button class="tool-btn" id="btnFit" title="Enquadrar Modelo"><i data-lucide="maximize-2"></i><span class="hide-sm">Enquadrar</span></button>
+                    <div class="tool-sep"></div>
+                    <button class="tool-btn" id="btnWireframe" title="Alternar Wireframe"><i data-lucide="grid-3x3"></i><span class="hide-sm">Wireframe</span></button>
+                    <button class="tool-btn" id="btnSection" title="Plano de Corte"><i data-lucide="scissors"></i><span class="hide-sm">Corte</span></button>
+                    <button class="tool-btn" id="btnMeasure" title="Medir Distância (2 cliques)"><i data-lucide="ruler"></i><span class="hide-sm">Medir</span></button>
+                </div>
+            </div>
+
+            <!-- Painel Lateral -->
+            <aside class="side-panel" id="sidePanel">
+                <div class="panel-tabs">
+                    <button class="panel-tab active" data-pane="paneProps">Propriedades</button>
+                    <button class="panel-tab" data-pane="paneCats">Categorias</button>
+                    <button class="panel-tab" data-pane="paneSearch">Buscar</button>
+                </div>
+                <div class="panel-body">
+                    <div class="panel-pane active" id="paneProps">
+                        <div class="panel-empty">Clique em qualquer elemento do modelo 3D para inspecionar suas propriedades BIM e Psets.</div>
+                    </div>
+                    <div class="panel-pane" id="paneCats">
+                        <div class="panel-empty">Carregue um modelo IFC para filtrar as categorias (paredes, lajes, vigas, esquadrias, etc.).</div>
+                    </div>
+                    <div class="panel-pane" id="paneSearch">
+                        <input type="text" class="search-input" id="searchInput" placeholder="Buscar por nome ou tipo IFC...">
+                        <div id="searchResults">
+                            <div class="panel-empty">Digite ao menos 2 caracteres para buscar elementos no modelo.</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
+        // --- DOM ---
+        const canvas = document.getElementById('three-canvas');
+        const viewport = document.getElementById('viewportContainer');
+        const dropzone = document.getElementById('dropzone');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const loadingText = document.getElementById('loadingText');
+        const modelBadge = document.getElementById('modelBadge');
+        const errorBanner = document.getElementById('errorBanner');
+        const hudStatus = document.getElementById('hudStatus');
+        const hudElements = document.getElementById('hudElements');
+        const hudMeasure = document.getElementById('hudMeasure');
+        const hudMeasureVal = document.getElementById('hudMeasureVal');
+        const fileInput = document.getElementById('ifcFileInput');
+        const sidePanel = document.getElementById('sidePanel');
+        const sectionBar = document.getElementById('sectionBar');
+        const sectionSlider = document.getElementById('sectionSlider');
+        const sectionValue = document.getElementById('sectionValue');
+
+        // --- Three.js Setup ---
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.localClippingEnabled = true;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 5000);
+        camera.position.set(15, 12, 15);
+
+        const controls = new OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+
+        // Lighting
+        scene.add(new THREE.HemisphereLight(0xdbeafe, 0x27272a, 1.1));
+        const sun1 = new THREE.DirectionalLight(0xffffff, 1.2);
+        sun1.position.set(30, 50, 25);
+        scene.add(sun1);
+        const sun2 = new THREE.DirectionalLight(0x93c5fd, 0.45);
+        sun2.position.set(-30, 20, -25);
+        scene.add(sun2);
+
+        const gridHelper = new THREE.GridHelper(60, 60, 0x3f3f46, 0x27272a);
+        scene.add(gridHelper);
+
+        const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 10000);
+        let sectionActive = false;
+        let wireframeActive = false;
+        let measureActive = false;
+        let measurePoints = [];
+        let measureGroup = new THREE.Group();
+        scene.add(measureGroup);
+
+        let modelGroup = new THREE.Group();
+        scene.add(modelGroup);
+
+        let modelBounds = new THREE.Box3();
+        let allMeshes = [];
+        let expressIndex = new Map(); // expressID -> { expressID, typeName, name, meshes[] }
+        let categoryIndex = new Map(); // typeName -> Set<expressID>
+        let selectedExpressID = null;
+        let savedMaterials = new Map();
+
+        const highlightMat = new THREE.MeshStandardMaterial({
+            color: 0x38bdf8,
+            emissive: 0x0284c7,
+            emissiveIntensity: 0.35,
+            roughness: 0.4,
+            side: THREE.DoubleSide
+        });
+
+        // --- Web-IFC Setup ---
+        let ifcApi = null;
+        let currentModelID = null;
+
+        async function ensureIfcApi() {
+            if (ifcApi) return ifcApi;
+            if (typeof WebIFC === 'undefined') {
+                throw new Error('Biblioteca web-ifc não carregou. Verifique a conexão com a internet.');
+            }
+            const api = new WebIFC.IfcAPI();
+            api.SetWasmPath('https://unpkg.com/web-ifc@0.0.81/', true);
+            await api.Init();
+            ifcApi = api;
+            return ifcApi;
+        }
+
+        function showError(msg) {
+            errorBanner.textContent = msg;
+            errorBanner.classList.add('visible');
+            setTimeout(() => errorBanner.classList.remove('visible'), 10000);
+        }
+
+        function resizeRenderer() {
+            const w = viewport.clientWidth;
+            const h = viewport.clientHeight;
+            if (w <= 0 || h <= 0) return;
+            renderer.setSize(w, h, false);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+        }
+        window.addEventListener('resize', resizeRenderer);
+        new ResizeObserver(resizeRenderer).observe(viewport);
+        resizeRenderer();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // --- Load IFC from ArrayBuffer ---
+        async function loadIfcBuffer(buffer, displayName) {
+            errorBanner.classList.remove('visible');
+            loadingOverlay.classList.add('visible');
+            loadingText.textContent = 'Inicializando motor BIM (WASM)...';
+
+            try {
+                const api = await ensureIfcApi();
+                loadingText.textContent = 'Lendo geometria IFC...';
+
+                // Clear previous model
+                clearSelection();
+                clearMeasurement();
+                if (currentModelID !== null) {
+                    try { api.CloseModel(currentModelID); } catch (_) {}
+                    currentModelID = null;
+                }
+                while (modelGroup.children.length) {
+                    const child = modelGroup.children[0];
+                    if (child.geometry) child.geometry.dispose();
+                    if (child.material) child.material.dispose();
+                    modelGroup.remove(child);
+                }
+                allMeshes = [];
+                expressIndex.clear();
+                categoryIndex.clear();
+
+                const data = new Uint8Array(buffer);
+                currentModelID = api.OpenModel(data, { COORDINATE_TO_ORIGIN: true });
+
+                let meshCount = 0;
+                api.StreamAllMeshes(currentModelID, (mesh) => {
+                    const expressID = mesh.expressID;
+                    const typeCode = api.GetLineType(currentModelID, expressID);
+                    const typeName = api.GetNameFromTypeCode(typeCode) || `IFC_${typeCode}`;
+
+                    if (!expressIndex.has(expressID)) {
+                        let elemName = '';
+                        try {
+                            const line = api.GetLine(currentModelID, expressID, false);
+                            if (line && line.Name && line.Name.value) elemName = line.Name.value;
+                        } catch (_) {}
+                        expressIndex.set(expressID, { expressID, typeName, name: elemName, meshes: [] });
+                    }
+                    if (!categoryIndex.has(typeName)) categoryIndex.set(typeName, new Set());
+                    categoryIndex.get(typeName).add(expressID);
+
+                    const placedGeometries = mesh.geometries;
+                    for (let i = 0; i < placedGeometries.size(); i++) {
+                        const placed = placedGeometries.get(i);
+                        const geom = api.GetGeometry(currentModelID, placed.geometryExpressID);
+                        const verts = api.GetVertexArray(geom.GetVertexData(), geom.GetVertexDataSize());
+                        const indices = api.GetIndexArray(geom.GetIndexData(), geom.GetIndexDataSize());
+                        geom.delete();
+
+                        if (!verts.length || !indices.length) continue;
+
+                        const vertexCount = verts.length / 6;
+                        const positions = new Float32Array(vertexCount * 3);
+                        const normals = new Float32Array(vertexCount * 3);
+                        for (let v = 0; v < vertexCount; v++) {
+                            positions[v * 3] = verts[v * 6];
+                            positions[v * 3 + 1] = verts[v * 6 + 1];
+                            positions[v * 3 + 2] = verts[v * 6 + 2];
+                            normals[v * 3] = verts[v * 6 + 3];
+                            normals[v * 3 + 1] = verts[v * 6 + 4];
+                            normals[v * 3 + 2] = verts[v * 6 + 5];
+                        }
+
+                        const bufferGeom = new THREE.BufferGeometry();
+                        bufferGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                        bufferGeom.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+                        bufferGeom.setIndex(new THREE.BufferAttribute(indices, 1));
+
+                        const mat = new THREE.MeshStandardMaterial({
+                            color: new THREE.Color(placed.color.x, placed.color.y, placed.color.z),
+                            transparent: placed.color.w < 0.99,
+                            opacity: placed.color.w,
+                            roughness: 0.65,
+                            metalness: 0.08,
+                            side: THREE.DoubleSide,
+                            wireframe: wireframeActive,
+                            clippingPlanes: sectionActive ? [clipPlane] : []
+                        });
+
+                        const threeMesh = new THREE.Mesh(bufferGeom, mat);
+                        const matrix = new THREE.Matrix4().fromArray(placed.flatTransformation);
+                        threeMesh.applyMatrix4(matrix);
+                        threeMesh.userData = { expressID, typeName };
+
+                        modelGroup.add(threeMesh);
+                        allMeshes.push(threeMesh);
+                        expressIndex.get(expressID).meshes.push(threeMesh);
+                        meshCount++;
+                    }
+                });
+
+                if (meshCount === 0) {
+                    throw new Error('Nenhuma geometria 3D encontrada neste arquivo IFC.');
+                }
+
+                // Center grid & fit camera
+                modelBounds.setFromObject(modelGroup);
+                const center = modelBounds.getCenter(new THREE.Vector3());
+                gridHelper.position.set(center.x, modelBounds.min.y, center.z);
+                updateSectionBounds();
+                fitCamera('iso');
+
+                dropzone.classList.add('hidden');
+                hudStatus.style.display = 'flex';
+                hudElements.innerHTML = `Elementos: <strong>${expressIndex.size}</strong>`;
+                modelBadge.textContent = displayName || 'Modelo IFC';
+                modelBadge.classList.add('loaded');
+
+                renderCategories();
+                document.getElementById('paneProps').innerHTML = '<div class="panel-empty">Clique em qualquer elemento do modelo 3D para inspecionar suas propriedades BIM.</div>';
+            } catch (err) {
+                console.error(err);
+                showError(`Erro ao carregar IFC: ${err.message || err}`);
+            } finally {
+                loadingOverlay.classList.remove('visible');
+            }
+        }
+
+        // --- Camera & Views ---
+        function fitCamera(view = 'iso') {
+            if (modelBounds.isEmpty()) return;
+            const center = modelBounds.getCenter(new THREE.Vector3());
+            const size = modelBounds.getSize(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z, 1);
+            const dist = maxDim * 1.55;
+
+            controls.target.copy(center);
+            if (view === 'top') {
+                camera.position.set(center.x, center.y + dist * 1.15, center.z + 0.01);
+            } else if (view === 'front') {
+                camera.position.set(center.x, center.y + size.y * 0.15, center.z + dist);
+            } else {
+                camera.position.set(center.x + dist * 0.75, center.y + dist * 0.55, center.z + dist * 0.75);
+            }
+            camera.near = Math.max(maxDim * 0.001, 0.05);
+            camera.far = maxDim * 50;
+            camera.updateProjectionMatrix();
+            controls.update();
+        }
+
+        document.getElementById('btnViewIso').onclick = () => fitCamera('iso');
+        document.getElementById('btnViewTop').onclick = () => fitCamera('top');
+        document.getElementById('btnViewFront').onclick = () => fitCamera('front');
+        document.getElementById('btnFit').onclick = () => fitCamera('iso');
+
+        // --- Wireframe ---
+        document.getElementById('btnWireframe').onclick = function() {
+            wireframeActive = !wireframeActive;
+            this.classList.toggle('active', wireframeActive);
+            allMeshes.forEach(m => { m.material.wireframe = wireframeActive; });
+        };
+
+        // --- Section Plane ---
+        function updateSectionBounds() {
+            if (modelBounds.isEmpty()) return;
+            const minY = modelBounds.min.y;
+            const maxY = modelBounds.max.y;
+            const pct = Number(sectionSlider.value) / 100;
+            clipPlane.constant = minY + (maxY - minY + 0.2) * pct;
+            sectionValue.textContent = `${sectionSlider.value}%`;
+        }
+
+        document.getElementById('btnSection').onclick = function() {
+            sectionActive = !sectionActive;
+            this.classList.toggle('active', sectionActive);
+            sectionBar.classList.toggle('visible', sectionActive);
+            updateSectionBounds();
+            allMeshes.forEach(m => {
+                m.material.clippingPlanes = sectionActive ? [clipPlane] : [];
+                m.material.needsUpdate = true;
+            });
+        };
+        sectionSlider.addEventListener('input', updateSectionBounds);
+
+        // --- Measure Tool ---
+        function clearMeasurement() {
+            measurePoints = [];
+            while (measureGroup.children.length) measureGroup.remove(measureGroup.children[0]);
+            hudMeasure.style.display = 'none';
+        }
+
+        document.getElementById('btnMeasure').onclick = function() {
+            measureActive = !measureActive;
+            this.classList.toggle('active', measureActive);
+            if (!measureActive) clearMeasurement();
+        };
+
+        // --- Raycasting (Select Element / Measure) ---
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let downPos = { x: 0, y: 0 };
+
+        canvas.addEventListener('pointerdown', (e) => {
+            downPos = { x: e.clientX, y: e.clientY };
+        });
+
+        canvas.addEventListener('pointerup', (e) => {
+            const distMoved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+            if (distMoved > 5 || allMeshes.length === 0) return;
+
+            const rect = canvas.getBoundingClientRect();
+            pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(pointer, camera);
+            const visibleMeshes = allMeshes.filter(m => m.visible);
+            const hits = raycaster.intersectObjects(visibleMeshes, false);
+
+            if (!hits.length) {
+                if (!measureActive) clearSelection();
+                return;
+            }
+
+            const hit = hits[0];
+            if (measureActive) {
+                if (measurePoints.length >= 2) clearMeasurement();
+                measurePoints.push(hit.point.clone());
+                const dot = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.08, 12, 12),
+                    new THREE.MeshBasicMaterial({ color: 0x4ade80 })
+                );
+                dot.position.copy(hit.point);
+                measureGroup.add(dot);
+
+                if (measurePoints.length === 2) {
+                    const lineGeom = new THREE.BufferGeometry().setFromPoints(measurePoints);
+                    const line = new THREE.Line(lineGeom, new THREE.LineBasicMaterial({ color: 0x4ade80 }));
+                    measureGroup.add(line);
+                    const d = measurePoints[0].distanceTo(measurePoints[1]);
+                    hudMeasure.style.display = 'inline-flex';
+                    hudMeasureVal.textContent = `${d.toFixed(3)} m`;
+                }
+                return;
+            }
+
+            selectElement(hit.object.userData.expressID);
+        });
+
+        function clearSelection() {
+            if (selectedExpressID === null) return;
+            savedMaterials.forEach((mat, mesh) => { mesh.material = mat; });
+            savedMaterials.clear();
+            selectedExpressID = null;
+        }
+
+        function selectElement(expressID) {
+            clearSelection();
+            const entry = expressIndex.get(expressID);
+            if (!entry) return;
+            selectedExpressID = expressID;
+            entry.meshes.forEach(m => {
+                savedMaterials.set(m, m.material);
+                m.material = highlightMat;
+            });
+            showProperties(entry);
+            activateTab('paneProps');
+        }
+
+        function escHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function showProperties(entry) {
+            const pane = document.getElementById('paneProps');
+            let html = `
+                <div class="prop-group">
+                    <div class="prop-group-title">Identificação BIM</div>
+                    <div class="prop-row"><span class="prop-k">Tipo IFC</span><span class="prop-v">${escHtml(entry.typeName)}</span></div>
+                    <div class="prop-row"><span class="prop-k">Nome</span><span class="prop-v">${escHtml(entry.name || '—')}</span></div>
+                    <div class="prop-row"><span class="prop-k">ExpressID</span><span class="prop-v">#${entry.expressID}</span></div>
+            `;
+            try {
+                const line = ifcApi.GetLine(currentModelID, entry.expressID, false);
+                if (line?.GlobalId?.value) {
+                    html += `<div class="prop-row"><span class="prop-k">GlobalId</span><span class="prop-v">${escHtml(line.GlobalId.value)}</span></div>`;
+                }
+                if (line?.ObjectType?.value) {
+                    html += `<div class="prop-row"><span class="prop-k">ObjectType</span><span class="prop-v">${escHtml(line.ObjectType.value)}</span></div>`;
+                }
+                html += `</div>`;
+
+                const psets = ifcApi.GetPropertySets(currentModelID, entry.expressID, true);
+                if (Array.isArray(psets)) {
+                    psets.forEach(pset => {
+                        const pName = pset?.Name?.value || 'PropertySet';
+                        const props = pset?.HasProperties || pset?.Quantities || [];
+                        if (!props.length) return;
+                        html += `<div class="prop-group"><div class="prop-group-title">${escHtml(pName)}</div>`;
+                        props.forEach(p => {
+                            const k = p?.Name?.value;
+                            const v = p?.NominalValue?.value ?? p?.LengthValue?.value ?? p?.AreaValue?.value ?? p?.VolumeValue?.value ?? p?.CountValue?.value;
+                            if (k !== undefined && v !== undefined) {
+                                html += `<div class="prop-row"><span class="prop-k">${escHtml(k)}</span><span class="prop-v">${escHtml(v)}</span></div>`;
+                            }
+                        });
+                        html += `</div>`;
+                    });
+                }
+            } catch (_) {
+                html += `</div>`;
+            }
+            pane.innerHTML = html;
+        }
+
+        // --- Categories ---
+        function renderCategories() {
+            const pane = document.getElementById('paneCats');
+            const sorted = Array.from(categoryIndex.entries()).sort((a, b) => b[1].size - a[1].size);
+            if (!sorted.length) {
+                pane.innerHTML = '<div class="panel-empty">Nenhuma categoria encontrada.</div>';
+                return;
+            }
+            pane.innerHTML = '';
+            sorted.forEach(([typeName, idSet]) => {
+                const row = document.createElement('label');
+                row.className = 'cat-item';
+                row.innerHTML = `
+                    <span class="cat-left">
+                        <input type="checkbox" checked data-type="${escHtml(typeName)}">
+                        <span class="cat-name">${escHtml(typeName)}</span>
+                    </span>
+                    <span class="cat-count">${idSet.size}</span>
+                `;
+                row.querySelector('input').addEventListener('change', (e) => {
+                    const visible = e.target.checked;
+                    allMeshes.forEach(m => {
+                        if (m.userData.typeName === typeName) m.visible = visible;
+                    });
+                });
+                pane.appendChild(row);
+            });
+        }
+
+        // --- Search ---
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            const container = document.getElementById('searchResults');
+            if (q.length < 2) {
+                container.innerHTML = '<div class="panel-empty">Digite ao menos 2 caracteres para buscar elementos.</div>';
+                return;
+            }
+            const matches = [];
+            for (const entry of expressIndex.values()) {
+                if ((entry.name && entry.name.toLowerCase().includes(q)) || entry.typeName.toLowerCase().includes(q)) {
+                    matches.push(entry);
+                    if (matches.length >= 60) break;
+                }
+            }
+            if (!matches.length) {
+                container.innerHTML = '<div class="panel-empty">Nenhum elemento encontrado.</div>';
+                return;
+            }
+            container.innerHTML = '';
+            matches.forEach(entry => {
+                const div = document.createElement('div');
+                div.className = 'search-result-item';
+                div.innerHTML = `<div class="search-result-type">${escHtml(entry.typeName)}</div><div>${escHtml(entry.name || `#${entry.expressID}`)}</div>`;
+                div.onclick = () => selectElement(entry.expressID);
+                container.appendChild(div);
+            });
+        });
+
+        // --- Panel Tabs & Toggle ---
+        function activateTab(paneId) {
+            document.querySelectorAll('.panel-tab').forEach(t => t.classList.toggle('active', t.dataset.pane === paneId));
+            document.querySelectorAll('.panel-pane').forEach(p => p.classList.toggle('active', p.id === paneId));
+        }
+        document.querySelectorAll('.panel-tab').forEach(tab => {
+            tab.onclick = () => activateTab(tab.dataset.pane);
+        });
+        document.getElementById('btnTogglePanel').onclick = () => {
+            sidePanel.classList.toggle('collapsed');
+            setTimeout(resizeRenderer, 50);
+        };
+
+        // --- File Picker & Drag/Drop ---
+        document.getElementById('btnOpenIfc').onclick = () => fileInput.click();
+        document.getElementById('dzSelectBtn').onclick = () => fileInput.click();
+
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const buf = await file.arrayBuffer();
+            loadIfcBuffer(buf, file.name);
+            fileInput.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach(ev => {
+            viewport.addEventListener(ev, (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('hidden');
+                dropzone.classList.add('drag-over');
+            });
+        });
+        ['dragleave', 'drop'].forEach(ev => {
+            viewport.addEventListener(ev, (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('drag-over');
+                if (ev === 'dragleave' && allMeshes.length > 0 && e.target === dropzone) {
+                    dropzone.classList.add('hidden');
+                }
+            });
+        });
+        viewport.addEventListener('drop', async (e) => {
+            const file = e.dataTransfer?.files?.[0];
+            if (!file) {
+                if (allMeshes.length > 0) dropzone.classList.add('hidden');
+                return;
+            }
+            if (!file.name.toLowerCase().endsWith('.ifc')) {
+                showError('Por favor, selecione um arquivo com extensão .ifc');
+                if (allMeshes.length > 0) dropzone.classList.add('hidden');
+                return;
+            }
+            const buf = await file.arrayBuffer();
+            loadIfcBuffer(buf, file.name);
+        });
+
+        // --- Embed & Auto-load from ?url=... ---
+        const params = new URLSearchParams(window.location.search);
+        const urlParam = params.get('url');
+        const nameParam = params.get('nome');
+        const embedParam = params.get('embed') === '1';
+        const compactParam = params.get('compact') === '1';
+        const forceBundle = params.get('bundle') === '1';
+
+        if (embedParam) {
+            document.body.classList.add('embed-mode');
+        }
+        if (compactParam) {
+            document.body.classList.add('embed-compact');
+            sidePanel.classList.add('collapsed');
+            setTimeout(resizeRenderer, 50);
+        }
+
+        function resetViewerToEmpty(displayName) {
+            clearSelection();
+            clearMeasurement();
+            if (currentModelID !== null && ifcApi) {
+                try { ifcApi.CloseModel(currentModelID); } catch (_) {}
+                currentModelID = null;
+            }
+            while (modelGroup.children.length) {
+                const child = modelGroup.children[0];
+                if (child.geometry) child.geometry.dispose();
+                if (child.material) child.material.dispose();
+                modelGroup.remove(child);
+            }
+            allMeshes = [];
+            expressIndex.clear();
+            categoryIndex.clear();
+            dropzone.classList.remove('hidden');
+            hudStatus.style.display = 'none';
+            modelBadge.textContent = displayName || 'Nenhum modelo carregado';
+            modelBadge.classList.remove('loaded');
+            document.getElementById('paneProps').innerHTML = '<div class="panel-empty">Clique em qualquer elemento do modelo 3D para inspecionar suas propriedades BIM e Psets.</div>';
+            document.getElementById('paneCats').innerHTML = '<div class="panel-empty">Carregue um modelo IFC para filtrar as categorias (paredes, lajes, vigas, esquadrias, etc.).</div>';
+            document.getElementById('searchResults').innerHTML = '<div class="panel-empty">Digite ao menos 2 caracteres para buscar elementos no modelo.</div>';
+        }
+
+        function loadIfcViaScriptBundle(url) {
+            const key = String(url).replace(/^\.\//, '');
+            const existing = window.__VJBIM_IFC_BUNDLES && (window.__VJBIM_IFC_BUNDLES[key] || window.__VJBIM_IFC_BUNDLES[url]);
+            if (existing) return Promise.resolve(existing);
+
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = `${url}.js`;
+                s.async = true;
+                s.onload = () => {
+                    const data = window.__VJBIM_IFC_BUNDLES && (window.__VJBIM_IFC_BUNDLES[key] || window.__VJBIM_IFC_BUNDLES[url]);
+                    if (data) resolve(data);
+                    else reject(new Error(`Bundle "${url}.js" não registrou o modelo.`));
+                };
+                s.onerror = () => reject(new Error(`Não foi possível carregar o bundle local "${url}.js".`));
+                document.head.appendChild(s);
+            });
+        }
+
+        async function decodeGzipBase64ToArrayBuffer(b64) {
+            const binary = atob(b64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            if (typeof DecompressionStream === 'undefined') {
+                throw new Error('Navegador sem suporte a DecompressionStream.');
+            }
+            const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+            return await new Response(stream).arrayBuffer();
+        }
+
+        async function loadIfcFromBundle(url, displayName) {
+            loadingText.textContent = `Carregando modelo embutido: ${displayName || url}...`;
+            const b64 = await loadIfcViaScriptBundle(url);
+            loadingText.textContent = 'Descompactando modelo BIM...';
+            const buf = await decodeGzipBase64ToArrayBuffer(b64);
+            await loadIfcBuffer(buf, displayName || url.split('/').pop());
+        }
+
+        async function loadIfcFromUrl(url, displayName) {
+            if (!url) {
+                resetViewerToEmpty(displayName);
+                return;
+            }
+            if (displayName) {
+                modelBadge.textContent = displayName;
+            }
+            loadingOverlay.classList.add('visible');
+            loadingText.textContent = `Carregando modelo: ${displayName || url}...`;
+
+            const isFileProto = window.location.protocol === 'file:';
+            if (isFileProto || forceBundle) {
+                try {
+                    await loadIfcFromBundle(url, displayName);
+                    return;
+                } catch (bundleErr) {
+                    loadingOverlay.classList.remove('visible');
+                    showError(
+                        isFileProto
+                            ? `Não foi possível carregar automaticamente "${url}" (${bundleErr.message}). Arraste o arquivo .ifc diretamente nesta janela ou use Live Server.`
+                            : `Erro no bundle "${url}.js": ${bundleErr.message}`
+                    );
+                    return;
+                }
+            }
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP ${res.status} ao buscar ${url}`);
+                const buf = await res.arrayBuffer();
+                await loadIfcBuffer(buf, displayName || url.split('/').pop());
+            } catch (fetchErr) {
+                try {
+                    await loadIfcFromBundle(url, displayName);
+                } catch (_) {
+                    loadingOverlay.classList.remove('visible');
+                    showError(`Não foi possível carregar "${url}": ${fetchErr.message}`);
+                }
+            }
+        }
+
+        if (nameParam) {
+            modelBadge.textContent = nameParam;
+        }
+        if (urlParam) {
+            loadIfcFromUrl(urlParam, nameParam);
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data?.type === 'vjbim-load-ifc') {
+                loadIfcFromUrl(event.data.url || '', event.data.name || '');
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!embedParam || e.key !== 'Escape') return;
+            const tag = e.target?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+            window.parent.postMessage({ type: 'vjbim-escape' }, '*');
+        });
+    </script>
+</body>
+</html>

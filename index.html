@@ -1,0 +1,788 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valdeci Júnior | Engenharia Civil & Projetos BIM</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <div class="scroll-progress" id="scroll-progress"></div>
+
+    <!-- NAVBAR COM PROPORÇÃO REFINADA -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#inicio" class="logo">
+                <img src="logo_VJBIM.png" alt="VJ BIM Engenharia e Projetos">
+            </a>
+            
+            <div class="nav-links desktop-nav-anim">
+                <a href="#inicio" class="nav-item active stagger-item stagger-1"><i data-lucide="home" class="menu-icon"></i><span>Início</span></a>
+                <a href="#sobre" class="nav-item stagger-item stagger-2"><i data-lucide="user" class="menu-icon"></i><span>Sobre mim</span></a>
+                <a href="#atuacao" class="nav-item stagger-item stagger-3"><i data-lucide="briefcase" class="menu-icon"></i><span>Áreas de atuação</span></a>
+                <a href="#portfolio" class="nav-item stagger-item stagger-4"><i data-lucide="folder-open" class="menu-icon"></i><span>Portfólio</span></a>
+                <a href="#contato" class="nav-item stagger-item stagger-5"><i data-lucide="mail" class="menu-icon"></i><span>Contato</span></a>
+                
+                <!-- Ação no menu mobile -->
+                <div class="mobile-drawer-cta d-none-desktop">
+                    <a href="https://wa.me/5586995921453" class="btn btn-primary w-100" target="_blank">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-icon"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                        Falar no WhatsApp
+                    </a>
+                </div>
+            </div>
+
+            <div class="nav-actions">
+                <a href="https://wa.me/5586995921453" class="btn btn-nav-cta btn-primary btn-animate d-none-mobile stagger-item stagger-6" target="_blank">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-icon"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                    <span>Falar no WhatsApp</span>
+                </a>
+                <button class="mobile-menu-btn d-none-desktop" aria-label="Abrir Menu">
+                    <i data-lucide="menu"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+    <div class="nav-overlay" id="navOverlay"></div>
+
+    <!-- SEÇÃO HERO -->
+    <section id="inicio" class="section hero hero-with-bg">
+        <div class="container hero-content-wrapper">
+            <div class="badge animate-on-scroll">Engenharia Civil • Loteamentos • Projetos BIM</div>
+            <h1 class="animate-on-scroll delay-1" id="typing-title"></h1>
+            <p class="hero-subtitle animate-on-scroll delay-2" id="typing-subtitle"></p>
+            <div class="hero-btns animate-on-scroll delay-3">
+                <a href="#portfolio" class="btn btn-lg btn-ghost bg-blur btn-animate">
+                    Ver Portfólio <i data-lucide="arrow-down"></i>
+                </a>
+                <a href="#contato" class="btn btn-lg btn-primary btn-animate">
+                    Solicitar Orçamento <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- SOBRE MIM -->
+    <section id="sobre" class="section container">
+        <div class="section-header animate-on-scroll">
+            <span class="text-primary">Background</span>
+            <h2>Sobre mim</h2>
+        </div>
+        
+        <div class="about-grid animate-on-scroll delay-1">
+            <div class="about-image floating-img reveal">
+                <img src="FOTO_VALDECI.jpg" alt="Engenheiro Valdeci Júnior">
+                <div class="image-decoration"></div>
+            </div>
+            <div class="about-content reveal delay-1">
+                <p>Engenheiro Civil especialista em <strong class="highlight-text">Modelagem BIM, Projetos de Loteamento e Infraestrutura Urbana</strong>. Atuo com foco na integração inteligente de dados e modelagem tridimensional precisa, transformando estudos conceituais em projetos executivos viáveis, seguros e otimizados economicamente.</p>
+                <p>Com domínio avançado em ferramentas como <strong class="highlight-text">Autodesk Civil 3D, Revit, Navisworks e Epanet</strong>, desenvolvo soluções que antecipam interferências no canteiro, mitigam riscos hidrológicos e maximizam a produtividade na movimentação de terra e execução de redes.</p>
+                <div class="about-metrics">
+                    <div class="metric-card">
+                        <span class="metric-number">BIM</span>
+                        <span class="metric-label">Metodologia Integrada</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-number">+100%</span>
+                        <span class="metric-label">Precisão Quantitativa</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-number">NBR</span>
+                        <span class="metric-label">Rigor Normativo</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ÁREAS DE ATUAÇÃO -->
+    <section id="atuacao" class="section container bg-secondary rounded-xl">
+        <div class="section-header animate-on-scroll">
+            <span class="text-primary">Especialidades</span>
+            <h2>Áreas de Atuação</h2>
+        </div>
+
+        <div class="tabs-container animate-on-scroll delay-1">
+            <button class="tab-btn active" onclick="openTab(event, 'estrutural')">Projetos Estruturais</button>
+            <button class="tab-btn" onclick="openTab(event, 'hidro')">Instalações Hidrossanitárias</button>
+            <button class="tab-btn" onclick="openTab(event, 'infra')">Infraestrutura Urbana & Loteamentos</button>
+        </div>
+
+        <div class="tab-contents-wrapper">
+            <!-- ABA 1: ESTRUTURAL -->
+            <div id="estrutural" class="tab-content active">
+                <div class="grid-services">
+                    <div class="service-card reveal">
+                        <svg class="icon-primary living-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="18" rx="2"></rect>
+                            <line x1="2" y1="9" x2="22" y2="9"></line>
+                            <line x1="2" y1="15" x2="22" y2="15"></line>
+                            <line x1="8" y1="3" x2="8" y2="9"></line>
+                            <line x1="16" y1="3" x2="16" y2="9"></line>
+                            <line x1="12" y1="9" x2="12" y2="15"></line>
+                            <line x1="6" y1="15" x2="6" y2="21"></line>
+                            <line x1="18" y1="15" x2="18" y2="21"></line>
+                        </svg>
+                        <h3>Alvenaria Estrutural</h3>
+                        <p>Modulação de blocos, grauteamento, lintéis e vergas integrados em ambiente BIM com listas precisas de materiais.</p>
+                    </div>
+
+                    <div class="service-card reveal delay-1">
+                        <svg class="icon-primary living-icon living-delay-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="14" width="18" height="6" rx="1"></rect>
+                            <path d="M4 14V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8"></path>
+                            <line x1="9" y1="4" x2="9" y2="14"></line>
+                            <line x1="15" y1="4" x2="15" y2="14"></line>
+                        </svg>
+                        <h3>Estruturas Pré-moldadas</h3>
+                        <p>Detalhamento de elementos pré-fabricados, consolos, ligações rígidas e semi-rígidas com foco em montagem ágil.</p>
+                    </div>
+
+                    <div class="service-card reveal delay-2">
+                        <svg class="icon-primary living-icon living-delay-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                            <line x1="4" y1="10" x2="20" y2="10"></line>
+                            <line x1="10" y1="4" x2="10" y2="20"></line>
+                            <circle cx="7" cy="7" r="1"></circle>
+                            <circle cx="17" cy="7" r="1"></circle>
+                            <circle cx="7" cy="17" r="1"></circle>
+                            <circle cx="17" cy="17" r="1"></circle>
+                        </svg>
+                        <h3>Concreto Armado</h3>
+                        <p>Dimensionamento de vigas, pilares, lajes e sapatas em conformidade com as normas NBR 6118, gerando economia de aço.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 2: HIDROSSANITÁRIO -->
+            <div id="hidro" class="tab-content">
+                <div class="grid-services">
+                    <div class="service-card reveal">
+                        <svg class="icon-primary living-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                        </svg>
+                        <h3>Projetos Hidráulicos</h3>
+                        <p>Dimensionamento de água fria e quente, reservatórios, perdas de carga e pressões mínimas exigidas por norma.</p>
+                    </div>
+
+                    <div class="service-card reveal delay-1">
+                        <svg class="icon-primary living-icon living-delay-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 4h16v4H4z"></path>
+                            <path d="M6 8v12h12V8"></path>
+                            <line x1="10" y1="12" x2="14" y2="12"></line>
+                        </svg>
+                        <h3>Projetos Sanitários</h3>
+                        <p>Rede de esgoto, ventilação primária e secundária, caixas de gordura, fossas sépticas e filtros anaeróbios eficientes.</p>
+                    </div>
+
+                    <div class="service-card reveal delay-2">
+                        <svg class="icon-primary living-icon living-delay-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M 4 16 L 12 8 L 20 16" />
+                            <path d="M 4 16 V 22 M 20 16 V 22" />
+                            <path d="M 19 3 L 16 6" />
+                            <path d="M 21 6 L 18 9" />
+                            <path d="M 23 9 L 20 12" />
+                        </svg>
+                        <h3>Drenagem Predial</h3>
+                        <p>Captação e condução de águas pluviais em coberturas, calhas, pátios e subsolos com amortecimento de picos.</p>
+                    </div>
+
+                    <div class="service-card reveal delay-3">
+                        <svg class="icon-primary living-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
+                        <h3>Projetos Elétricos</h3>
+                        <p>Compatibilização das prumadas e circuitos elétricos e SPDA integrados ao modelo 3D BIM.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 3: INFRAESTRUTURA -->
+            <div id="infra" class="tab-content">
+                <div class="grid-services">
+                    <div class="service-card reveal">
+                        <svg class="icon-primary living-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 12h20"></path>
+                            <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6"></path>
+                            <path d="M12 2v10"></path>
+                        </svg>
+                        <h3>Sistema de Abastecimento</h3>
+                        <p>Rede de distribuição de água urbana e rural, adutoras, reservatórios e estações elevatórias modeladas no Epanet.</p>
+                    </div>
+
+                    <div class="service-card reveal delay-1">
+                        <svg class="icon-primary living-icon living-delay-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="8"></circle>
+                            <line x1="12" y1="2" x2="12" y2="4"></line>
+                            <line x1="12" y1="20" x2="12" y2="22"></line>
+                        </svg>
+                        <h3>Esgotamento Sanitário</h3>
+                        <p>Redes coletoras por gravidade, linhas de recalque, poços de visita e dimensionamento de estações elevatórias de esgoto.</p>
+                    </div>
+
+                    <div class="service-card reveal delay-2">
+                        <svg class="icon-primary living-icon living-delay-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                        <h3>Drenagem Urbana</h3>
+                        <p>Manejo de águas pluviais, galerias celulares, canais abertos, bocas de lobo e bacias de detenção e amortecimento.</p>
+                    </div>
+
+                    <div class="service-card reveal delay-3">
+                        <svg class="icon-primary living-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 2 L3 22 M14 2 L21 22"></path>
+                            <line x1="12" y1="4" x2="12" y2="8"></line>
+                            <line x1="12" y1="12" x2="12" y2="16"></line>
+                            <line x1="12" y1="20" x2="12" y2="22"></line>
+                        </svg>
+                        <h3>Projeto de Terraplenagem</h3>
+                        <p>Projetos de corte e aterro balanceados no Civil 3D, perfis longitudinais e seções transversais com otimização de custos.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- SEÇÃO PORTFÓLIO APRIMORADA -->
+    <section id="portfolio" class="section container">
+        <div class="section-header animate-on-scroll">
+            <span class="text-primary">Trabalhos Realizados</span>
+            <h2>Portfólio de Projetos</h2>
+            <p class="section-description">Projetos de engenharia de alta complexidade desenvolvidos com metodologia BIM e foco em viabilidade construtiva.</p>
+        </div>
+
+        <!-- BARRA UNIFICADA DE CONTROLES DO PORTFÓLIO -->
+        <div class="portfolio-toolbar animate-on-scroll delay-1">
+            <div class="portfolio-filter-wrapper">
+                <button class="portfolio-filter-btn active" data-filter="all">Todos os Projetos</button>
+                <button class="portfolio-filter-btn" data-filter="loteamento">Loteamentos & Terraplenagem</button>
+                <button class="portfolio-filter-btn" data-filter="saneamento">Saneamento & Drenagem</button>
+                <button class="portfolio-filter-btn" data-filter="estrutural">Edificações & BIM</button>
+            </div>
+            <button type="button" class="btn btn-ifc-viewer" onclick="openIfcViewerModal()">
+                <i data-lucide="box"></i>
+                <span>Visualizador BIM 3D (IFC)</span>
+            </button>
+        </div>
+        
+        <!-- GRID DE PROJETOS EXPANDIDO -->
+        <div class="portfolio-grid animate-on-scroll delay-2">
+            <!-- Projeto Destaque: CASA FINANCIADA - 53,02 m² -->
+            <div class="project-card-modern reveal" data-category="estrutural" onclick="openProjectModal('casaFinanciada53')">
+                <div class="project-card-image">
+                    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=800" alt="CASA FINANCIADA - 53,02 m²">
+                    <span class="card-badge-category">Edificações BIM</span>
+                    <span class="card-badge-3d"><i data-lucide="box"></i> 3D BIM • 4 Disciplinas</span>
+                    <div class="project-card-overlay">
+                        <span><i data-lucide="external-link"></i> Ver Detalhes</span>
+                    </div>
+                </div>
+                <div class="project-card-content">
+                    <div class="project-card-header">
+                        <div class="project-card-title-group">
+                            <h3>CASA FINANCIADA - 53,02 m²</h3>
+                            <div class="project-card-tags">
+                                <span class="card-tag">Arquitetura</span>
+                                <span class="card-tag">Estrutural</span>
+                                <span class="card-tag">Elétrico</span>
+                                <span class="card-tag">Hidrossanitário</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="project-card-summary">Residência unifamiliar (53,02 m² em terreno de 233,73 m²) com 2 quartos, sala integrada, cozinha, banheiro, área de serviço e varanda, organizada em 4 disciplinas BIM.</p>
+                    <div class="project-card-footer">
+                        <button type="button" class="btn-card-3d" onclick="event.stopPropagation(); openProjectModal('casaFinanciada53', '3d')">
+                            <i data-lucide="box"></i> Ver em 3D
+                        </button>
+                        <span class="view-project-link">Explorar Projeto <i data-lucide="arrow-right"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projeto 1 -->
+            <div class="project-card-modern reveal" data-category="loteamento" onclick="openProjectModal('projeto1')">
+                <div class="project-card-image">
+                    <img src="https://images.unsplash.com/photo-1591393223703-56fe1347ac62?q=80&w=800" alt="Terraplenagem Condomínio Ville">
+                    <span class="card-badge-category">Loteamento</span>
+                    <div class="project-card-overlay">
+                        <span><i data-lucide="external-link"></i> Ver Detalhes</span>
+                    </div>
+                </div>
+                <div class="project-card-content">
+                    <div class="project-card-header">
+                        <div class="project-card-title-group">
+                            <h3>Terraplenagem Condomínio Ville</h3>
+                            <div class="project-card-tags">
+                                <span class="card-tag">Terraplenagem</span>
+                                <span class="card-tag">Civil 3D</span>
+                                <span class="card-tag">Loteamento</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="project-card-summary">Balanço de corte e aterro com redução de 18% em bota-fora e greides viários tridimensionais.</p>
+                    <div class="project-card-footer">
+                        <span class="view-project-link">Explorar Projeto <i data-lucide="arrow-right"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projeto 2 -->
+            <div class="project-card-modern reveal delay-1" data-category="saneamento" onclick="openProjectModal('projeto2')">
+                <div class="project-card-image">
+                    <img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?q=80&w=800" alt="Rede de Água Loteamento Sol">
+                    <span class="card-badge-category">Saneamento</span>
+                    <div class="project-card-overlay">
+                        <span><i data-lucide="external-link"></i> Ver Detalhes</span>
+                    </div>
+                </div>
+                <div class="project-card-content">
+                    <div class="project-card-header">
+                        <div class="project-card-title-group">
+                            <h3>Rede de Água Loteamento Sol</h3>
+                            <div class="project-card-tags">
+                                <span class="card-tag">Hidráulica</span>
+                                <span class="card-tag">Epanet</span>
+                                <span class="card-tag">Saneamento</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="project-card-summary">Modelagem hidráulica pressurizada em mais de 350 lotes garantindo vazões e pressões regulamentares.</p>
+                    <div class="project-card-footer">
+                        <span class="view-project-link">Explorar Projeto <i data-lucide="arrow-right"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projeto 3 -->
+            <div class="project-card-modern reveal delay-2" data-category="saneamento" onclick="openProjectModal('projeto3')">
+                <div class="project-card-image">
+                    <img src="https://images.unsplash.com/photo-1541888086425-d81bb19240f5?q=80&w=800" alt="Drenagem Urbana & Bacia de Detenção">
+                    <span class="card-badge-category">Drenagem</span>
+                    <div class="project-card-overlay">
+                        <span><i data-lucide="external-link"></i> Ver Detalhes</span>
+                    </div>
+                </div>
+                <div class="project-card-content">
+                    <div class="project-card-header">
+                        <div class="project-card-title-group">
+                            <h3>Drenagem Urbana & Bacia de Detenção</h3>
+                            <div class="project-card-tags">
+                                <span class="card-tag">Microdrenagem</span>
+                                <span class="card-tag">Macrodrenagem</span>
+                                <span class="card-tag">Civil 3D</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="project-card-summary">Estudo hidrológico para 45 ha com galerias celulares pré-moldadas e bacia de amortecimento de cheias.</p>
+                    <div class="project-card-footer">
+                        <span class="view-project-link">Explorar Projeto <i data-lucide="arrow-right"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projeto 4 -->
+            <div class="project-card-modern reveal" data-category="estrutural" onclick="openProjectModal('projeto4')">
+                <div class="project-card-image">
+                    <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=800" alt="Compatibilização BIM Residencial">
+                    <span class="card-badge-category">BIM</span>
+                    <span class="card-badge-3d"><i data-lucide="box"></i> 3D BIM</span>
+                    <div class="project-card-overlay">
+                        <span><i data-lucide="external-link"></i> Ver Detalhes</span>
+                    </div>
+                </div>
+                <div class="project-card-content">
+                    <div class="project-card-header">
+                        <div class="project-card-title-group">
+                            <h3>Compatibilização BIM Residencial</h3>
+                            <div class="project-card-tags">
+                                <span class="card-tag">Navisworks</span>
+                                <span class="card-tag">Revit</span>
+                                <span class="card-tag">Clash Detection</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="project-card-summary">Detecção antecipada e resolução de 142 interferências físicas entre estrutura, instalações e arquitetura.</p>
+                    <div class="project-card-footer">
+                        <button type="button" class="btn-card-3d" onclick="event.stopPropagation(); openProjectModal('projeto4', '3d')">
+                            <i data-lucide="box"></i> Ver em 3D
+                        </button>
+                        <span class="view-project-link">Explorar Projeto <i data-lucide="arrow-right"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projeto 5 -->
+            <div class="project-card-modern reveal delay-1" data-category="saneamento" onclick="openProjectModal('projeto5')">
+                <div class="project-card-image">
+                    <img src="https://images.unsplash.com/photo-1504307651254-35680f336efd?q=80&w=800" alt="Rede Coletora de Esgoto & Elevatória">
+                    <span class="card-badge-category">Esgoto</span>
+                    <div class="project-card-overlay">
+                        <span><i data-lucide="external-link"></i> Ver Detalhes</span>
+                    </div>
+                </div>
+                <div class="project-card-content">
+                    <div class="project-card-header">
+                        <div class="project-card-title-group">
+                            <h3>Rede Coletora de Esgoto & Elevatória</h3>
+                            <div class="project-card-tags">
+                                <span class="card-tag">Esgotamento</span>
+                                <span class="card-tag">Elevatória</span>
+                                <span class="card-tag">Sanitário</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="project-card-summary">Redes por gravidade com traçado otimizado e Estação Elevatória de Esgoto (EEE) com recalque sob pressão.</p>
+                    <div class="project-card-footer">
+                        <span class="view-project-link">Explorar Projeto <i data-lucide="arrow-right"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projeto 6 -->
+            <div class="project-card-modern reveal delay-2" data-category="estrutural" onclick="openProjectModal('projeto6')">
+                <div class="project-card-image">
+                    <img src="https://images.unsplash.com/photo-1590486803833-1c5dc8ddd4c8?q=80&w=800" alt="Edifício em Alvenaria Estrutural BIM">
+                    <span class="card-badge-category">Estrutural</span>
+                    <div class="project-card-overlay">
+                        <span><i data-lucide="external-link"></i> Ver Detalhes</span>
+                    </div>
+                </div>
+                <div class="project-card-content">
+                    <div class="project-card-header">
+                        <div class="project-card-title-group">
+                            <h3>Edifício em Alvenaria Estrutural BIM</h3>
+                            <div class="project-card-tags">
+                                <span class="card-tag">Alvenaria</span>
+                                <span class="card-tag">Revit</span>
+                                <span class="card-tag">Quantitativos</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="project-card-summary">Modulação 3D completa bloco a bloco de edifício multifamiliar com extração automatizada de listas de materiais.</p>
+                    <div class="project-card-footer">
+                        <span class="view-project-link">Explorar Projeto <i data-lucide="arrow-right"></i></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider dark"></div>
+
+    <!-- SEÇÃO CONTATO -->
+    <section id="contato" class="section contato-dark dark-area">
+        <div class="container contact-wrapper">
+            <div class="contact-info animate-on-scroll">
+                <div class="badge badge-outline">Contato</div>
+                <h2 class="contact-title">VJ BIM<br>Engenharia e Projetos</h2>
+                <p class="contact-subtitle">Teresina - Piauí • Atendimento em Todo o Brasil</p>
+                
+                <div class="contact-methods-modern">
+                    <div class="contact-method-item reveal">
+                        <div class="method-icon-circle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                        </div>
+                        <div class="method-info">
+                            <span>WhatsApp Direto</span>
+                            <strong>(86) 9 9592-1453</strong>
+                        </div>
+                    </div>
+                    <div class="contact-method-item reveal delay-1">
+                        <div class="method-icon-circle">
+                            <i data-lucide="phone"></i>
+                        </div>
+                        <div class="method-info">
+                            <span>Telefone Comercial</span>
+                            <strong>(86) 9 9592-1453</strong>
+                        </div>
+                    </div>
+                    <div class="contact-method-item reveal delay-2">
+                        <div class="method-icon-circle">
+                            <i data-lucide="mail"></i>
+                        </div>
+                        <div class="method-info">
+                            <span>E-mail Profissional</span>
+                            <strong>valdecijunior924@gmail.com</strong>
+                        </div>
+                    </div>
+                    <div class="contact-method-item reveal delay-3">
+                        <div class="method-icon-circle">
+                            <i data-lucide="map-pin"></i>
+                        </div>
+                        <div class="method-info">
+                            <span>Localização</span>
+                            <strong>Teresina - PI</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-form-container reveal delay-1">
+                <h3>Solicite um Orçamento</h3>
+                <p class="form-desc">Preencha os campos abaixo para iniciar uma conversa diretamente no WhatsApp.</p>
+                
+                <form id="whatsappForm" class="modern-form">
+                    <div class="form-group">
+                        <label for="name">Seu Nome / Empresa</label>
+                        <input type="text" id="name" required placeholder="Ex: Roberto Silva (Construtora ABC)" class="form-input">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Descreva seu Projeto / Demanda</label>
+                        <textarea id="message" rows="4" required placeholder="Ex: Preciso de projeto de terraplenagem e drenagem para um loteamento com 200 quadras..." class="form-input"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-submit-modern btn-animate">
+                        <span>Iniciar Conversa no WhatsApp</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-icon"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="dark-area">
+        <div class="footer-socials">
+            <a href="mailto:valdecijunior924@gmail.com" class="footer-social-link" title="E-mail">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+                <span>E-mail</span>
+            </a>
+
+            <a href="https://www.linkedin.com" target="_blank" class="footer-social-link" title="LinkedIn">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
+                    <rect width="4" height="12" x="2" y="9"/>
+                    <circle cx="4" cy="4" r="2"/>
+                </svg>
+                <span>LinkedIn</span>
+            </a>
+
+            <a href="https://www.instagram.com" target="_blank" class="footer-social-link" title="Instagram">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+                </svg>
+                <span>Instagram</span>
+            </a>
+        </div>
+        <p class="footer-copyright">&copy; 2026 VJBIM Engenharia e Projetos • Engenheiro Valdeci Júnior</p>
+    </footer>
+
+    <!-- MODAL DE PROJETOS COMPLETAMENTE REESTRUTURADO E PROPORCIONAL -->
+    <div id="projectModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-backdrop-close" onclick="closeModal()"></div>
+        <div class="modal-content modal-large">
+            <!-- Barra Superior do Modal (Unificada, Sem Títulos Duplicados) -->
+            <div class="modal-header-bar">
+                <div class="modal-header-meta">
+                    <span class="modal-category-badge" id="modalCategoryBadge">Infraestrutura</span>
+                    <span class="modal-counter" id="modalProjectCounter">Projeto 1 de 6</span>
+                </div>
+                <div class="modal-header-nav">
+                    <button class="modal-quick-nav-btn" onclick="prevProject()" title="Projeto Anterior (Seta Esquerda)">
+                        <i data-lucide="arrow-left"></i> <span class="d-none-mobile">Anterior</span>
+                    </button>
+                    <button class="modal-quick-nav-btn" onclick="nextProject()" title="Próximo Projeto (Seta Direita)">
+                        <span class="d-none-mobile">Próximo</span> <i data-lucide="arrow-right"></i>
+                    </button>
+                    <button class="close-modal-btn" onclick="closeModal()" title="Fechar Janela (ESC)">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Disciplinas (visível para projetos multidisciplinares) -->
+            <div class="modal-discipline-bar" id="modalDisciplineBar" role="tablist" aria-label="Disciplinas do projeto" style="display:none;"></div>
+
+            <!-- Corpo Grid Proporcional -->
+            <div class="modal-body-grid">
+                <!-- Coluna Esquerda: Palco Híbrido (Modelo 3D IFC + Pranchas PDF + Galeria) -->
+                <div class="modal-gallery-side">
+                    <div class="modal-stage-toolbar">
+                        <div class="stage-mode-switcher" role="tablist" aria-label="Modo de visualização do projeto">
+                            <button type="button" class="stage-tab-btn" id="stageTab3d" role="tab" aria-selected="false" onclick="setModalViewMode('3d')">
+                                <i data-lucide="box"></i>
+                                <span>Modelo 3D (IFC)</span>
+                                <span class="stage-status-dot" id="stage3dDot" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="stage-tab-btn" id="stageTabPdf" role="tab" aria-selected="false" onclick="setModalViewMode('pdf')">
+                                <i data-lucide="file-text"></i>
+                                <span>Pranchas (PDF)</span>
+                                <span class="stage-status-dot" id="stagePdfDot" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="stage-tab-btn active" id="stageTabPhotos" role="tab" aria-selected="true" onclick="setModalViewMode('photos')">
+                                <i data-lucide="images"></i>
+                                <span>Galeria</span>
+                            </button>
+                        </div>
+                        <button type="button" class="stage-expand-btn" id="btnExpandProject3d" onclick="expandCurrentProjectStage()" title="Abrir em Tela Cheia">
+                            <i data-lucide="maximize-2"></i>
+                            <span>Expandir 3D</span>
+                        </button>
+                    </div>
+
+                    <!-- Painel 1: Galeria de Imagens -->
+                    <div class="modal-photos-pane active" id="modalPhotosPane">
+                        <div class="modal-gallery-wrapper">
+                            <span class="modal-photo-counter" id="modalPhotoCounter">1 / 1</span>
+                            <button type="button" class="modal-nav-btn prev-btn" onclick="prevImage()" title="Imagem Anterior">
+                                <i data-lucide="chevron-left"></i>
+                            </button>
+                            
+                            <div class="modal-image-display">
+                                <img id="modalMainImg" src="" alt="Imagem do Projeto" class="modal-main-image">
+                            </div>
+                            
+                            <button type="button" class="modal-nav-btn next-btn" onclick="nextImage()" title="Próxima Imagem">
+                                <i data-lucide="chevron-right"></i>
+                            </button>
+                        </div>
+
+                        <!-- Trilho de Miniaturas Dedicado (Não fica sobre a imagem) -->
+                        <div class="modal-thumbnails-track">
+                            <div class="modal-thumbnails" id="modalThumbnails"></div>
+                        </div>
+                    </div>
+
+                    <!-- Painel 2: Visualizador 3D IFC Embutido -->
+                    <div class="modal-ifc-pane" id="modalIfcPane">
+                        <iframe id="modalIfcFrame" class="ifc-embed-iframe" title="Visualizador BIM 3D do Projeto" allow="fullscreen"></iframe>
+                        <div class="stage-empty-state" id="modalIfcEmpty" style="display:none;">
+                            <div class="stage-empty-icon"><i data-lucide="box"></i></div>
+                            <h4>Modelo 3D (IFC) ainda não anexado</h4>
+                            <p id="modalIfcEmptyDesc">Os arquivos IFC desta disciplina serão adicionados em breve. Você também pode abrir um arquivo .ifc do seu computador para testar agora.</p>
+                            <button type="button" class="btn-empty-action" onclick="forceOpenIfcUploader()">
+                                <i data-lucide="upload"></i>
+                                <span>Carregar .IFC do dispositivo</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Painel 3: Visualizador de Pranchas PDF Embutido -->
+                    <div class="modal-pdf-pane" id="modalPdfPane">
+                        <div class="pdf-pane-bar" id="modalPdfPaneBar">
+                            <span class="pdf-pane-title" id="modalPdfLabel">Pranchas Técnicas (PDF)</span>
+                            <div class="pdf-pane-actions">
+                                <a href="#" id="modalPdfDownload" download class="pdf-bar-btn" title="Baixar arquivo PDF">
+                                    <i data-lucide="download"></i>
+                                    <span>Baixar PDF</span>
+                                </a>
+                                <a href="#" id="modalPdfExternal" target="_blank" class="pdf-bar-btn" title="Abrir PDF em nova aba">
+                                    <i data-lucide="external-link"></i>
+                                    <span>Nova Aba</span>
+                                </a>
+                            </div>
+                        </div>
+                        <iframe id="modalPdfFrame" class="pdf-embed-iframe" title="Pranchas Técnicas em PDF"></iframe>
+                        <div class="stage-empty-state" id="modalPdfEmpty" style="display:none;">
+                            <div class="stage-empty-icon"><i data-lucide="file-text"></i></div>
+                            <h4>Pranchas PDF ainda não anexadas</h4>
+                            <p id="modalPdfEmptyDesc">As pranchas técnicas desta disciplina serão publicadas em breve.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: Informações Técnicas e Ação -->
+                <div class="modal-info-side">
+                    <div class="modal-info-scroll">
+                        <h2 id="modalTitle" class="modal-project-title">Nome do Projeto</h2>
+                        
+                        <div class="modal-tags-container" id="modalTags"></div>
+
+                        <!-- Ficha Técnica Rápida -->
+                        <div class="modal-specs-grid">
+                            <div class="spec-item">
+                                <span class="spec-label">Softwares</span>
+                                <strong class="spec-value" id="modalSpecSoftware">Civil 3D, Infraworks</strong>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Localização</span>
+                                <strong class="spec-value" id="modalSpecLocation">Teresina - PI</strong>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Disciplina</span>
+                                <strong class="spec-value" id="modalSpecDiscipline">Terraplenagem / BIM</strong>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Status</span>
+                                <strong class="spec-value" id="modalSpecStatus">Aprovado / Executado</strong>
+                            </div>
+                        </div>
+
+                        <!-- Memória Descritiva -->
+                        <div class="modal-description-wrapper">
+                            <h3>Memória Descritiva & Escopo</h3>
+                            <p id="modalDescription">Descrição detalhada do projeto.</p>
+                        </div>
+
+                        <!-- Destaques Técnicos -->
+                        <div class="modal-highlights">
+                            <h4>Destaques de Engenharia:</h4>
+                            <ul id="modalHighlightsList"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Rodapé de Ações do Modal (2 botões proporcionais) -->
+                    <div class="modal-action-footer">
+                        <button type="button" id="modalPdfLink" class="btn btn-outline-dark btn-pdf-modal" onclick="handleModalPdfAction()">
+                            <i data-lucide="file-text"></i>
+                            <span>Pranchas (PDF)</span>
+                        </button>
+                        <a href="#" id="modalWhatsappLink" target="_blank" class="btn btn-primary btn-whatsapp-modal">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-icon"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                            <span>Orçamento WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DEDICADO DO VISUALIZADOR BIM 3D (TELA CHEIA IN-PAGE) -->
+    <div id="ifcViewerModal" class="modal modal-ifc-fullscreen" role="dialog" aria-modal="true" aria-labelledby="ifcViewerModalTitle">
+        <div class="modal-backdrop-close" onclick="closeIfcViewerModal()"></div>
+        <div class="modal-content modal-ifc-window">
+            <div class="ifc-modal-header">
+                <div class="ifc-modal-header-left">
+                    <div class="ifc-modal-title-wrap">
+                        <i data-lucide="box"></i>
+                        <h2 id="ifcViewerModalTitle">Visualizador BIM 3D (IFC)</h2>
+                    </div>
+                    <select id="ifcModelSelector" class="ifc-model-select" aria-label="Selecionar modelo IFC"></select>
+                </div>
+                <div class="ifc-modal-header-actions">
+                    <a id="ifcOpenNewTab" href="visualizador-ifc.html" target="_blank" class="modal-quick-nav-btn modal-quick-nav-dark" title="Abrir em nova aba">
+                        <i data-lucide="external-link"></i>
+                        <span class="d-none-mobile">Nova Aba</span>
+                    </a>
+                    <button type="button" class="close-modal-btn close-modal-dark" onclick="closeIfcViewerModal()" title="Fechar Visualizador (ESC)">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="ifc-modal-body">
+                <iframe id="ifcFullscreenFrame" class="ifc-embed-iframe" title="Visualizador BIM 3D em Tela Cheia" allow="fullscreen"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

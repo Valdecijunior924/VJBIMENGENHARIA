@@ -1,0 +1,6 @@
+_backup_versoes_anteriores/
+graft/
+AGENTS.md
+*.ifc.js
+.DS_Store
+Thumbs.db
