@@ -591,15 +591,21 @@
         /* Revit-style ViewCube (active in Isometric view) */
         .viewcube-widget {
             position: absolute;
-            top: 14px;
-            right: 14px;
-            width: 122px;
-            height: 122px;
+            top: 10px;
+            right: 10px;
+            width: 84px;
+            height: 84px;
             display: none;
             align-items: center;
             justify-content: center;
             z-index: 16;
             user-select: none;
+        }
+        body.embed-compact .viewcube-widget {
+            top: 8px;
+            right: 8px;
+            transform: scale(0.86);
+            transform-origin: top right;
         }
         .viewcube-widget.visible {
             display: flex;
@@ -608,9 +614,9 @@
             position: absolute;
             top: 0;
             left: 0;
-            width: 26px;
-            height: 26px;
-            border-radius: 6px;
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
             border: 1px solid rgba(255, 255, 255, 0.2);
             background: rgba(24, 24, 27, 0.85);
             color: #e4e4e7;
@@ -627,13 +633,13 @@
             color: #09090b;
         }
         .viewcube-home svg {
-            width: 14px;
-            height: 14px;
+            width: 11px;
+            height: 11px;
         }
         .viewcube-scene {
-            width: 72px;
-            height: 72px;
-            perspective: 340px;
+            width: 48px;
+            height: 48px;
+            perspective: 260px;
             position: relative;
             z-index: 2;
         }
@@ -645,26 +651,26 @@
         }
         .vc-face {
             position: absolute;
-            width: 72px;
-            height: 72px;
+            width: 48px;
+            height: 48px;
             background: linear-gradient(145deg, rgba(244, 246, 250, 0.94), rgba(212, 218, 228, 0.92));
             border: 1px solid #64748b;
-            box-shadow: inset 0 0 8px rgba(15, 23, 42, 0.1);
+            box-shadow: inset 0 0 6px rgba(15, 23, 42, 0.1);
             display: flex;
             align-items: center;
             justify-content: center;
             backface-visibility: hidden;
-            font-size: 9px;
+            font-size: 6.5px;
             font-weight: 800;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.2px;
             color: #1e293b;
         }
-        .vc-face-front  { transform: rotateY(0deg) translateZ(36px); }
-        .vc-face-back   { transform: rotateY(180deg) translateZ(36px); }
-        .vc-face-right  { transform: rotateY(90deg) translateZ(36px); }
-        .vc-face-left   { transform: rotateY(-90deg) translateZ(36px); }
-        .vc-face-top    { transform: rotateX(90deg) translateZ(36px); }
-        .vc-face-bottom { transform: rotateX(-90deg) translateZ(36px); }
+        .vc-face-front  { transform: rotateY(0deg) translateZ(24px); }
+        .vc-face-back   { transform: rotateY(180deg) translateZ(24px); }
+        .vc-face-right  { transform: rotateY(90deg) translateZ(24px); }
+        .vc-face-left   { transform: rotateY(-90deg) translateZ(24px); }
+        .vc-face-top    { transform: rotateX(90deg) translateZ(24px); }
+        .vc-face-bottom { transform: rotateX(-90deg) translateZ(24px); }
 
         .vc-label {
             pointer-events: none;
@@ -685,40 +691,49 @@
         .vc-hotspot:hover {
             background: rgba(56, 189, 248, 0.65);
         }
-        .vc-center { inset: 14px; z-index: 1; }
-        .vc-corner { width: 14px; height: 14px; z-index: 3; }
+        .vc-center { inset: 10px; z-index: 1; }
+        .vc-corner { width: 10px; height: 10px; z-index: 3; }
         .vc-tl { top: 0; left: 0; }
         .vc-tr { top: 0; right: 0; }
         .vc-bl { bottom: 0; left: 0; }
         .vc-br { bottom: 0; right: 0; }
-        .vc-edge-t { top: 0; left: 14px; right: 14px; height: 14px; }
-        .vc-edge-b { bottom: 0; left: 14px; right: 14px; height: 14px; }
-        .vc-edge-l { left: 0; top: 14px; bottom: 14px; width: 14px; }
-        .vc-edge-r { right: 0; top: 14px; bottom: 14px; width: 14px; }
+        .vc-edge-t { top: 0; left: 10px; right: 10px; height: 10px; }
+        .vc-edge-b { bottom: 0; left: 10px; right: 10px; height: 10px; }
+        .vc-edge-l { left: 0; top: 10px; bottom: 10px; width: 10px; }
+        .vc-edge-r { right: 0; top: 10px; bottom: 10px; width: 10px; }
 
         .viewcube-compass {
             position: absolute;
-            bottom: 2px;
+            bottom: 1px;
             left: 50%;
-            width: 94px;
-            height: 94px;
-            margin-left: -47px;
+            width: 68px;
+            height: 68px;
+            margin-left: -34px;
             border-radius: 50%;
-            border: 1.5px solid rgba(148, 163, 184, 0.32);
+            border: 1px solid rgba(148, 163, 184, 0.32);
             pointer-events: none;
             z-index: 1;
         }
         .vc-dir {
             position: absolute;
-            font-size: 9px;
+            font-size: 7px;
             font-weight: 800;
             color: #94a3b8;
             line-height: 1;
         }
-        .vc-n { top: -5px; left: 50%; transform: translateX(-50%); color: #38bdf8; }
-        .vc-s { bottom: -5px; left: 50%; transform: translateX(-50%); }
-        .vc-l { right: -4px; top: 50%; transform: translateY(-50%); }
-        .vc-o { left: -5px; top: 50%; transform: translateY(-50%); }
+        .vc-n { top: -4px; left: 50%; transform: translateX(-50%); color: #38bdf8; }
+        .vc-s { bottom: -4px; left: 50%; transform: translateX(-50%); }
+        .vc-l { right: -3px; top: 50%; transform: translateY(-50%); }
+        .vc-o { left: -4px; top: 50%; transform: translateY(-50%); }
+
+        @media (max-width: 540px) {
+            .viewcube-widget {
+                transform: scale(0.82);
+                transform-origin: top right;
+                top: 6px;
+                right: 6px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1235,7 +1250,7 @@
                     m.material.clippingPlanes = [];
                     m.material.needsUpdate = true;
                 });
-                moveCameraToDirection(0.74, 0.52, 0.74, 1.42, animateCam);
+                moveCameraToDirection(-1, 1, 1, 1.42, animateCam);
             }
         }
 
@@ -1327,7 +1342,8 @@
             } else if (view === 'front') {
                 camera.position.set(center.x, center.y + size.y * 0.15, center.z + dist);
             } else {
-                camera.position.set(center.x + dist * 0.75, center.y + dist * 0.55, center.z + dist * 0.75);
+                const isoDir = new THREE.Vector3(-1, 1, 1).normalize();
+                camera.position.copy(center).addScaledVector(isoDir, dist);
             }
             camera.near = Math.max(maxDim * 0.001, 0.05);
             camera.far = maxDim * 50;

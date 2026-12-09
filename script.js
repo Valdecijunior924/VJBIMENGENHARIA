@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         const updateHoverElements = () => {
-            const hoverElements = document.querySelectorAll('a, button, .service-card, .project-card-featured, .featured-card-actions button, .contact-method-item, input, textarea, label, .tab-btn, .close-modal, .close-modal-btn, .modal-nav-btn, .modal-quick-nav-btn, .stage-tab-btn, .stage-expand-btn, .discipline-tab-btn, .btn-empty-action, .pdf-bar-btn');
+            const hoverElements = document.querySelectorAll('a, button, .service-card, .project-card-featured, .featured-card-actions button, .contact-method-item, input, textarea, label, .tab-btn, .close-modal, .close-modal-btn, .modal-nav-btn, .modal-quick-nav-btn, .stage-tab-btn, .stage-expand-btn, .discipline-tab-btn, .btn-empty-action, .pdf-bar-btn, .br-state.is-active, .state-pill-btn, .brazil-cta-btn');
             hoverElements.forEach(el => {
                 if (el.dataset.cursorBound) return;
                 el.dataset.cursorBound = '1';
@@ -64,8 +64,100 @@ document.addEventListener('DOMContentLoaded', () => {
         lucide.createIcons();
     }
 
-    /* 2. ROLAGEM SUAVE NATIVA PARA LINKS INTERNOS */
-    const navLinksList = document.querySelectorAll('.nav-links a, .logo, .hero-btns a[href^="#"]');
+    /* 2. ROLAGEM SUAVE FLUIDA COM EASING + INDICADOR DESLIZANTE DA NAVBAR */
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    const navLinksWrap = document.querySelector('.nav-links');
+    const navIndicator = document.querySelector('.nav-active-indicator');
+    const navItems = Array.from(document.querySelectorAll('.nav-links a'));
+    let activeScrollRaf = null;
+    let programmaticScroll = false;
+
+    function updateNavIndicator() {
+        if (!navLinksWrap || !navIndicator) return;
+        if (window.innerWidth <= 992) {
+            navIndicator.style.opacity = '0';
+            return;
+        }
+        const activeLink = navLinksWrap.querySelector('a.active');
+        if (!activeLink) {
+            navIndicator.style.opacity = '0';
+            return;
+        }
+        const x = activeLink.offsetLeft;
+        const w = activeLink.offsetWidth;
+        navIndicator.style.width = `${w}px`;
+        navIndicator.style.transform = `translate3d(${x}px, 0, 0)`;
+        navIndicator.style.opacity = '1';
+    }
+
+    function setActiveNavHref(targetHref) {
+        navItems.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === targetHref);
+        });
+        updateNavIndicator();
+    }
+
+    function cancelSmoothScroll() {
+        if (activeScrollRaf !== null) {
+            cancelAnimationFrame(activeScrollRaf);
+            activeScrollRaf = null;
+        }
+        programmaticScroll = false;
+    }
+
+    ['wheel', 'touchstart', 'mousedown'].forEach(evt => {
+        window.addEventListener(evt, cancelSmoothScroll, { passive: true });
+    });
+    window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+            cancelSmoothScroll();
+        }
+    });
+
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    function smoothScrollTo(targetY, onDone) {
+        cancelSmoothScroll();
+
+        if (prefersReducedMotion && prefersReducedMotion.matches) {
+            window.scrollTo({ top: targetY, behavior: 'instant' });
+            if (onDone) onDone();
+            return;
+        }
+
+        const startY = window.scrollY || window.pageYOffset;
+        const distance = targetY - startY;
+        if (Math.abs(distance) < 2) {
+            window.scrollTo({ top: targetY, behavior: 'instant' });
+            if (onDone) onDone();
+            return;
+        }
+
+        const duration = Math.min(900, Math.max(520, Math.abs(distance) * 0.42));
+        let startTime = null;
+        programmaticScroll = true;
+
+        const step = (now) => {
+            if (startTime === null) startTime = now;
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = easeInOutCubic(progress);
+
+            window.scrollTo({ top: startY + distance * eased, behavior: 'instant' });
+
+            if (progress < 1) {
+                activeScrollRaf = requestAnimationFrame(step);
+            } else {
+                activeScrollRaf = null;
+                programmaticScroll = false;
+                if (onDone) onDone();
+            }
+        };
+
+        activeScrollRaf = requestAnimationFrame(step);
+    }
+
+    const navLinksList = document.querySelectorAll('.nav-links a, .logo, .hero-btns a[href^="#"], .smooth-anchor');
     navLinksList.forEach(link => {
         link.addEventListener('click', function(e) {
             const href = this.getAttribute('href');
@@ -75,9 +167,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (targetElement) {
                     e.preventDefault();
                     const navbarEl = document.querySelector('.navbar');
-                    const headerHeight = navbarEl ? navbarEl.offsetHeight : 80;
-                    const targetPosition = Math.max(0, targetElement.offsetTop - (headerHeight - 4));
-                    window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+                    const headerHeight = targetElement.offsetTop > 40
+                        ? 76
+                        : (navbarEl ? navbarEl.offsetHeight : 92);
+                    const targetPosition = Math.max(0, targetElement.offsetTop - (headerHeight - 2));
+
+                    setActiveNavHref(`#${targetId}`);
+                    smoothScrollTo(targetPosition);
+
                     if (typeof window.closeMobileMenu === 'function') {
                         window.closeMobileMenu();
                     }
@@ -85,6 +182,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    window.addEventListener('resize', updateNavIndicator, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updateNavIndicator);
+    }
+    updateNavIndicator();
 
     /* 3. ABAS DE ÁREAS DE ATUAÇÃO */
     window.openTab = function(evt, tabName) {
@@ -124,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     icon: "pencil-ruler",
                     ready: true,
                     ifcUrl: "ifc/casa-financiada-53m2/arq.ifc",
-                    pdfUrl: "pdf/casa-financiada-53m2/arq-pranchas.pdf",
+                    pdfUrl: "cf53-arq",
                     pdfLabel: "Pranchas 01/02 e 02/02 — Arquitetura (53,02 m²)",
                     tags: ["Arquitetura", "Revit", "IFC", "53,02 m²", "2 Quartos"],
                     specs: {
@@ -233,10 +336,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return query ? `visualizador-ifc.html?${query}` : 'visualizador-ifc.html';
     }
 
-    function buildPdfViewerUrl(pdfUrl, title) {
+    function buildPdfViewerUrl(docId, title) {
         const search = new URLSearchParams();
         search.set('embed', '1');
-        if (pdfUrl && pdfUrl !== '#') search.set('url', pdfUrl);
+        if (docId && docId !== '#') search.set('doc', docId);
         if (title) search.set('nome', title);
         return `visualizador-pdf.html?${search.toString()}`;
     }
@@ -943,18 +1046,85 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    /* PROTEÇÃO CONTRA PRINT, DOWNLOAD, IMPRESSÃO E INSPEÇÃO NAS PRANCHAS PDF */
+    function isViewingPdfActive() {
+        const pdfModal = document.getElementById('pdfViewerModal');
+        const projectModal = document.getElementById('projectModal');
+        return Boolean(
+            (pdfModal && pdfModal.style.display === 'flex') ||
+            (projectModal && projectModal.style.display === 'flex' && currentModalViewMode === 'pdf')
+        );
+    }
+
+    function sendPdfPrivacyState(active, reason, message = '') {
+        ['modalPdfFrame', 'pdfFullscreenFrame'].forEach(frameId => {
+            const frame = document.getElementById(frameId);
+            if (frame && frame.contentWindow) {
+                frame.contentWindow.postMessage({
+                    type: 'vjbim-privacy-shield',
+                    active: Boolean(active),
+                    reason,
+                    message
+                }, '*');
+            }
+        });
+    }
+
+    const parentShieldTimers = new Map();
+    function triggerParentTempPdfShield(reason, message, durationMs = 2600) {
+        sendPdfPrivacyState(true, reason, message);
+        clearTimeout(parentShieldTimers.get(reason));
+        parentShieldTimers.set(reason, setTimeout(() => {
+            sendPdfPrivacyState(false, reason);
+        }, durationMs));
+    }
+
+    function handleParentPdfKeyGuard(e, isKeyUp = false) {
+        if (!isViewingPdfActive()) return false;
+        const key = (e.key || '').toLowerCase();
+        const isPrintScreen = e.key === 'PrintScreen' || e.code === 'PrintScreen';
+        const isDevToolsShortcut =
+            e.key === 'F12' ||
+            ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c', 's'].includes(key)) ||
+            (e.metaKey && e.shiftKey && ['3', '4', '5', 's'].includes(key));
+        const isActionShortcut = (e.ctrlKey || e.metaKey) && ['s', 'p', 'u', 'c'].includes(key);
+
+        if (isPrintScreen) {
+            e.preventDefault();
+            e.stopPropagation();
+            triggerParentTempPdfShield('shortcut', 'Captura de tela bloqueada nas pranchas.');
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText('').catch(() => {});
+            }
+            return true;
+        }
+
+        if (!isKeyUp && isDevToolsShortcut) {
+            e.preventDefault();
+            e.stopPropagation();
+            triggerParentTempPdfShield('shortcut', 'Inspeção e captura bloqueadas durante a visualização das pranchas.');
+            return true;
+        }
+
+        if (!isKeyUp && isActionShortcut) {
+            e.preventDefault();
+            e.stopPropagation();
+            const msg = key === 'p'
+                ? 'Impressão bloqueada — pranchas exclusivas para visualização.'
+                : 'Ação bloqueada — pranchas protegidas contra download e cópia.';
+            triggerParentTempPdfShield(key === 'p' ? 'print' : 'shortcut', msg);
+            return true;
+        }
+
+        return false;
+    }
+
     document.addEventListener('keydown', (e) => {
+        if (handleParentPdfKeyGuard(e, false)) return;
+
         const ifcModal = document.getElementById('ifcViewerModal');
         const pdfModal = document.getElementById('pdfViewerModal');
         const projectModal = document.getElementById('projectModal');
-
-        const isViewingPdf = (pdfModal && pdfModal.style.display === 'flex') ||
-            (projectModal && projectModal.style.display === 'flex' && currentModalViewMode === 'pdf');
-
-        if (isViewingPdf && (e.ctrlKey || e.metaKey) && ['s', 'p'].includes(e.key.toLowerCase())) {
-            e.preventDefault();
-            return;
-        }
 
         if (pdfModal && pdfModal.style.display === 'flex') {
             if (e.key === 'Escape') closePdfViewerModal();
@@ -973,10 +1143,122 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (e.key === 'ArrowLeft') prevImage();
             }
         }
+    }, true);
+
+    document.addEventListener('keyup', (e) => {
+        handleParentPdfKeyGuard(e, true);
+    }, true);
+
+    ['modalPdfPane', 'pdfViewerModal'].forEach(containerId => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        ['contextmenu', 'copy', 'cut', 'dragstart', 'selectstart'].forEach(evtName => {
+            el.addEventListener(evtName, (e) => {
+                if (!isViewingPdfActive()) return;
+                e.preventDefault();
+            });
+        });
     });
 
+    const nativeParentPrint = typeof window.print === 'function' ? window.print.bind(window) : null;
+    try {
+        Object.defineProperty(window, 'print', {
+            configurable: false,
+            writable: false,
+            value: function() {
+                if (isViewingPdfActive()) {
+                    triggerParentTempPdfShield('print', 'Impressão bloqueada — pranchas exclusivas para visualização.');
+                    return;
+                }
+                if (nativeParentPrint) nativeParentPrint();
+            }
+        });
+    } catch (_) {}
+
+    window.addEventListener('beforeprint', () => {
+        if (isViewingPdfActive()) {
+            sendPdfPrivacyState(true, 'print', 'Impressão bloqueada — pranchas exclusivas para visualização.');
+        }
+    });
+    window.addEventListener('afterprint', () => {
+        sendPdfPrivacyState(false, 'print');
+    });
+    if (window.matchMedia) {
+        const printMq = window.matchMedia('print');
+        const handlePrintMq = (mql) => {
+            if (mql.matches && isViewingPdfActive()) {
+                sendPdfPrivacyState(true, 'print', 'Impressão bloqueada — pranchas exclusivas para visualização.');
+            } else if (!mql.matches) {
+                sendPdfPrivacyState(false, 'print');
+            }
+        };
+        if (typeof printMq.addEventListener === 'function') {
+            printMq.addEventListener('change', handlePrintMq);
+        } else if (typeof printMq.addListener === 'function') {
+            printMq.addListener(handlePrintMq);
+        }
+    }
+
+    let iframeFocusGraceTimer = null;
+    window.addEventListener('blur', () => {
+        if (!isViewingPdfActive()) return;
+        clearTimeout(iframeFocusGraceTimer);
+        iframeFocusGraceTimer = setTimeout(() => {
+            const ae = document.activeElement;
+            const focusInPdfFrame = ae && (ae.id === 'modalPdfFrame' || ae.id === 'pdfFullscreenFrame');
+            if (!document.hasFocus() && !focusInPdfFrame && isViewingPdfActive()) {
+                sendPdfPrivacyState(true, 'focus', 'Janela sem foco — pranchas ocultadas contra captura.');
+            }
+        }, 50);
+    });
+
+    const liftFocusShield = () => {
+        clearTimeout(iframeFocusGraceTimer);
+        sendPdfPrivacyState(false, 'focus');
+    };
+    window.addEventListener('focus', liftFocusShield);
+    window.addEventListener('pointerdown', liftFocusShield, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && isViewingPdfActive()) {
+            sendPdfPrivacyState(true, 'visibility', 'Guia ocultada — pranchas protegidas.');
+        } else if (!document.hidden) {
+            sendPdfPrivacyState(false, 'visibility');
+        }
+    });
+
+    setInterval(() => {
+        if (!isViewingPdfActive()) return;
+        if (window.innerWidth <= 500 || window.outerWidth <= 0 || window.outerHeight <= 0) {
+            sendPdfPrivacyState(false, 'devtools');
+            return;
+        }
+        const widthDiff = window.outerWidth - window.innerWidth;
+        const heightDiff = window.outerHeight - window.innerHeight;
+        if (widthDiff > 220 || heightDiff > 260) {
+            sendPdfPrivacyState(true, 'devtools', 'Inspeção detectada — feche o DevTools para visualizar as pranchas.');
+        } else {
+            sendPdfPrivacyState(false, 'devtools');
+        }
+    }, 700);
+
     window.addEventListener('message', (event) => {
-        if (event.data?.type !== 'vjbim-escape') return;
+        const msgType = event.data?.type;
+        if (msgType === 'vjbim-iframe-blur') {
+            if (!isViewingPdfActive()) return;
+            clearTimeout(iframeFocusGraceTimer);
+            iframeFocusGraceTimer = setTimeout(() => {
+                if (!document.hasFocus() && isViewingPdfActive()) {
+                    sendPdfPrivacyState(true, 'focus', 'Janela sem foco — pranchas ocultadas contra captura.');
+                }
+            }, 90);
+            return;
+        }
+        if (msgType === 'vjbim-iframe-focus') {
+            liftFocusShield();
+            return;
+        }
+        if (msgType !== 'vjbim-escape') return;
         const ifcModal = document.getElementById('ifcViewerModal');
         const pdfModal = document.getElementById('pdfViewerModal');
         const projectModal = document.getElementById('projectModal');
@@ -1025,9 +1307,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { threshold: 0.1 });
     revealElements.forEach(el => revealObserver.observe(el));
 
-    /* 8. NAVBAR E BARRA DE PROGRESSO COM RAF */
+    /* 8. NAVBAR, BARRA DE PROGRESSO E PARALLAX SUTIL NO HERO COM RAF */
     const navbar = document.querySelector('.navbar');
     const progressBar = document.getElementById('scroll-progress');
+    const heroBg = document.querySelector('.hero-with-bg');
     let scrollTicking = false;
 
     const updateScrollUI = () => {
@@ -1039,6 +1322,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
             const pct = height > 0 ? (scrollY / height) * 100 : 0;
             progressBar.style.width = `${pct}%`;
+        }
+        if (heroBg) {
+            const allowParallax = window.innerWidth > 992 && !(prefersReducedMotion && prefersReducedMotion.matches);
+            heroBg.style.backgroundPositionY = allowParallax ? `${Math.round(scrollY * 0.14)}px` : '';
         }
         scrollTicking = false;
     };
@@ -1086,18 +1373,183 @@ document.addEventListener('DOMContentLoaded', () => {
         navOverlay.addEventListener('click', closeMobileMenu);
     }
 
-    /* 10. ATUALIZAR LINK ATIVO NO MENU AO ROLAR */
+    /* 10. ATUALIZAR LINK ATIVO NO MENU E INDICADOR AO ROLAR */
     const sections = document.querySelectorAll('section[id]');
-    const navObserverOptions = { root: null, rootMargin: '-20% 0px -70% 0px', threshold: 0 };
+    const navObserverOptions = { root: null, rootMargin: '-22% 0px -68% 0px', threshold: 0 };
     const navObserver = new IntersectionObserver((entries) => {
+        if (programmaticScroll) return;
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 const currentId = entry.target.getAttribute('id');
-                document.querySelectorAll('.nav-links a').forEach(link => {
-                    link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
-                });
+                setActiveNavHref(`#${currentId}`);
             }
         });
     }, navObserverOptions);
     sections.forEach(section => navObserver.observe(section));
+
+    /* 11. MAPA INTERATIVO DO BRASIL (PI, MA, CE, MG) */
+    const brazilPresenceData = {
+        PI: {
+            uf: 'PI',
+            name: 'Piauí',
+            region: 'Região Nordeste',
+            badge: 'Sede · Teresina',
+            summary: 'Base operacional da VJ BIM em Teresina, com atuação presencial e digital em edificações residenciais, projetos complementares e infraestrutura urbana.',
+            highlights: ['Edificações em BIM', 'Infraestrutura', 'Atendimento presencial e remoto'],
+            note: 'Sede da VJ BIM — atendimento direto em Teresina e interior do estado.'
+        },
+        MA: {
+            uf: 'MA',
+            name: 'Maranhão',
+            region: 'Região Nordeste',
+            badge: 'Atuação ativa',
+            summary: 'Projetos estruturais, instalações prediais e compatibilização BIM para empreendimentos residenciais, comerciais e loteamentos no Maranhão.',
+            highlights: ['Concreto Armado', 'Hidrossanitário & Elétrico', 'Compatibilização BIM'],
+            note: 'Entregas digitais integradas com acompanhamento técnico à distância.'
+        },
+        CE: {
+            uf: 'CE',
+            name: 'Ceará',
+            region: 'Região Nordeste',
+            badge: 'Atuação ativa',
+            summary: 'Desenvolvimento de projetos executivos em Revit e Civil 3D para obras residenciais e soluções de infraestrutura no estado do Ceará.',
+            highlights: ['Projetos Executivos', 'Drenagem & Terraplenagem', 'Quantitativos BIM'],
+            note: 'Documentação em pranchas técnicas e modelos IFC navegáveis.'
+        },
+        MG: {
+            uf: 'MG',
+            name: 'Minas Gerais',
+            region: 'Região Sudeste',
+            badge: 'Atuação ativa',
+            summary: 'Atuação técnica remota no Sudeste com projetos em BIM, detalhamento estrutural, instalações prediais e suporte de engenharia para obra.',
+            highlights: ['Modelagem BIM 3D', 'Instalações Prediais', 'Pranchas Executivas'],
+            note: 'Fluxo colaborativo remoto para construtoras e clientes particulares em MG.'
+        }
+    };
+
+    const brazilMapStage = document.querySelector('.brazil-map-stage');
+    const brTooltip = document.getElementById('brMapTooltip');
+    const brStatusNote = document.getElementById('brMapStatusNote');
+    const brStatePaths = document.querySelectorAll('#brazilMapSvg .br-state');
+    const brPillButtons = document.querySelectorAll('.state-pill-btn[data-select-uf]');
+    const brDetailCard = document.getElementById('stateDetailCard');
+    let stateSwitchTimer = null;
+
+    function selectBrazilState(uf) {
+        const data = brazilPresenceData[uf];
+        if (!data) return;
+
+        brStatePaths.forEach(path => {
+            if (!path.classList.contains('is-active')) return;
+            const isSelected = path.dataset.uf === uf;
+            path.classList.toggle('is-selected', isSelected);
+            path.setAttribute('aria-pressed', String(isSelected));
+        });
+
+        brPillButtons.forEach(btn => {
+            const isSelected = btn.dataset.selectUf === uf;
+            btn.classList.toggle('active', isSelected);
+            btn.setAttribute('aria-pressed', String(isSelected));
+        });
+
+        if (brStatusNote) {
+            brStatusNote.textContent = '';
+        }
+
+        const updateCardText = () => {
+            const regionEl = document.getElementById('stateDetailRegion');
+            const nameEl = document.getElementById('stateDetailName');
+            const badgeEl = document.getElementById('stateDetailBadge');
+            const descEl = document.getElementById('stateDetailDesc');
+            const tagsEl = document.getElementById('stateDetailTags');
+            const noteEl = document.getElementById('stateDetailNote');
+
+            if (regionEl) regionEl.textContent = data.region;
+            if (nameEl) nameEl.textContent = `${data.name} (${data.uf})`;
+            if (badgeEl) badgeEl.textContent = data.badge;
+            if (descEl) descEl.textContent = data.summary;
+            if (noteEl) noteEl.textContent = data.note;
+
+            if (tagsEl) {
+                tagsEl.innerHTML = '';
+                data.highlights.forEach(item => {
+                    const span = document.createElement('span');
+                    span.className = 'state-tag';
+                    span.textContent = item;
+                    tagsEl.appendChild(span);
+                });
+            }
+        };
+
+        if (brDetailCard && !(prefersReducedMotion && prefersReducedMotion.matches)) {
+            clearTimeout(stateSwitchTimer);
+            brDetailCard.classList.add('is-switching');
+            stateSwitchTimer = setTimeout(() => {
+                updateCardText();
+                brDetailCard.classList.remove('is-switching');
+            }, 140);
+        } else {
+            updateCardText();
+        }
+    }
+
+    function positionTooltip(clientX, clientY) {
+        if (!brazilMapStage || !brTooltip) return;
+        const rect = brazilMapStage.getBoundingClientRect();
+        const pad = 70;
+        const relX = Math.min(rect.width - pad, Math.max(pad, clientX - rect.left));
+        const relY = Math.max(40, clientY - rect.top - 12);
+        brTooltip.style.left = `${relX}px`;
+        brTooltip.style.top = `${relY}px`;
+    }
+
+    brStatePaths.forEach(path => {
+        const uf = path.dataset.uf;
+        const stateName = path.dataset.name || uf;
+        const isActive = path.classList.contains('is-active');
+
+        path.addEventListener('mouseenter', (e) => {
+            if (!brTooltip) return;
+            const statusText = isActive ? 'Atuação ativa' : 'Atendimento online';
+            brTooltip.innerHTML = `<strong>${stateName} (${uf})</strong> · ${statusText}`;
+            positionTooltip(e.clientX, e.clientY);
+            brTooltip.classList.add('visible');
+        });
+
+        path.addEventListener('mousemove', (e) => {
+            if (!brTooltip || !brTooltip.classList.contains('visible')) return;
+            positionTooltip(e.clientX, e.clientY);
+        });
+
+        path.addEventListener('mouseleave', () => {
+            if (brTooltip) brTooltip.classList.remove('visible');
+        });
+
+        path.addEventListener('click', () => {
+            if (isActive) {
+                selectBrazilState(uf);
+            } else if (brStatusNote) {
+                brStatusNote.textContent = `Atendimento remoto disponível em ${stateName} (${uf}) — fale conosco para seu projeto em BIM.`;
+            }
+        });
+
+        if (isActive) {
+            path.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    selectBrazilState(uf);
+                }
+            });
+        }
+    });
+
+    brPillButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            selectBrazilState(btn.dataset.selectUf);
+        });
+    });
+
+    if (brDetailCard) {
+        selectBrazilState('PI');
+    }
 });

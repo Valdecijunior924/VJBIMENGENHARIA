@@ -3,5 +3,6 @@ graft/
 AGENTS.md
 *.ifc.js
 *.pdf.js
+pdf/**/*.pdf
 .DS_Store
 Thumbs.db
