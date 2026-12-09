@@ -70,7 +70,8 @@
             flex-shrink: 0;
         }
         .header-logo img {
-            height: 30px;
+            display: block;
+            height: 34px;
             width: auto;
             filter: brightness(0) invert(1);
         }
@@ -522,6 +523,202 @@
             width: 270px;
             box-shadow: -12px 0 30px rgba(0, 0, 0, 0.55);
         }
+
+        /* Showcase mode (client presentation inside portfolio card) */
+        body.showcase-mode .viewer-header,
+        body.showcase-mode #hudStatus,
+        body.showcase-mode #sidePanel,
+        body.showcase-mode #sectionBar,
+        body.showcase-mode #toolbar {
+            display: none !important;
+        }
+        body.showcase-mode .viewport-container {
+            background: radial-gradient(circle at 50% 40%, #1d2028 0%, #0d0e12 85%);
+        }
+
+        /* Showcase 2-button bar (Isométrico & Vista em Planta) */
+        .showcase-toolbar {
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.38rem;
+            background: rgba(15, 16, 20, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            z-index: 16;
+        }
+        body.showcase-mode .showcase-toolbar {
+            display: inline-flex;
+        }
+        .showcase-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            height: 36px;
+            padding: 0 0.95rem;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #a1a1aa;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .showcase-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.07);
+        }
+        .showcase-btn.active {
+            background: #ffffff;
+            color: #09090b;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .showcase-btn svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        /* Revit-style ViewCube (active in Isometric view) */
+        .viewcube-widget {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 122px;
+            height: 122px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 16;
+            user-select: none;
+        }
+        .viewcube-widget.visible {
+            display: flex;
+        }
+        .viewcube-home {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(24, 24, 27, 0.85);
+            color: #e4e4e7;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 4;
+            transition: all 0.18s ease;
+        }
+        .viewcube-home:hover {
+            background: #38bdf8;
+            border-color: #38bdf8;
+            color: #09090b;
+        }
+        .viewcube-home svg {
+            width: 14px;
+            height: 14px;
+        }
+        .viewcube-scene {
+            width: 72px;
+            height: 72px;
+            perspective: 340px;
+            position: relative;
+            z-index: 2;
+        }
+        .viewcube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+        .vc-face {
+            position: absolute;
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(145deg, rgba(244, 246, 250, 0.94), rgba(212, 218, 228, 0.92));
+            border: 1px solid #64748b;
+            box-shadow: inset 0 0 8px rgba(15, 23, 42, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backface-visibility: hidden;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            color: #1e293b;
+        }
+        .vc-face-front  { transform: rotateY(0deg) translateZ(36px); }
+        .vc-face-back   { transform: rotateY(180deg) translateZ(36px); }
+        .vc-face-right  { transform: rotateY(90deg) translateZ(36px); }
+        .vc-face-left   { transform: rotateY(-90deg) translateZ(36px); }
+        .vc-face-top    { transform: rotateX(90deg) translateZ(36px); }
+        .vc-face-bottom { transform: rotateX(-90deg) translateZ(36px); }
+
+        .vc-label {
+            pointer-events: none;
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            line-height: 1;
+        }
+        .vc-hotspot {
+            position: absolute;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            transition: background 0.14s ease;
+            z-index: 2;
+            padding: 0;
+        }
+        .vc-hotspot:hover {
+            background: rgba(56, 189, 248, 0.65);
+        }
+        .vc-center { inset: 14px; z-index: 1; }
+        .vc-corner { width: 14px; height: 14px; z-index: 3; }
+        .vc-tl { top: 0; left: 0; }
+        .vc-tr { top: 0; right: 0; }
+        .vc-bl { bottom: 0; left: 0; }
+        .vc-br { bottom: 0; right: 0; }
+        .vc-edge-t { top: 0; left: 14px; right: 14px; height: 14px; }
+        .vc-edge-b { bottom: 0; left: 14px; right: 14px; height: 14px; }
+        .vc-edge-l { left: 0; top: 14px; bottom: 14px; width: 14px; }
+        .vc-edge-r { right: 0; top: 14px; bottom: 14px; width: 14px; }
+
+        .viewcube-compass {
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            width: 94px;
+            height: 94px;
+            margin-left: -47px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(148, 163, 184, 0.32);
+            pointer-events: none;
+            z-index: 1;
+        }
+        .vc-dir {
+            position: absolute;
+            font-size: 9px;
+            font-weight: 800;
+            color: #94a3b8;
+            line-height: 1;
+        }
+        .vc-n { top: -5px; left: 50%; transform: translateX(-50%); color: #38bdf8; }
+        .vc-s { bottom: -5px; left: 50%; transform: translateX(-50%); }
+        .vc-l { right: -4px; top: 50%; transform: translateY(-50%); }
+        .vc-o { left: -5px; top: 50%; transform: translateY(-50%); }
     </style>
 </head>
 <body>
@@ -596,7 +793,7 @@
                     <span id="sectionValue">100%</span>
                 </div>
 
-                <!-- Barra de Ferramentas Flutuante -->
+                <!-- Barra de Ferramentas Flutuante (Modo Completo) -->
                 <div class="floating-toolbar" id="toolbar">
                     <button class="tool-btn" id="btnViewIso" title="Vista Isométrica"><i data-lucide="box"></i><span class="hide-sm">Iso</span></button>
                     <button class="tool-btn" id="btnViewTop" title="Vista Superior"><i data-lucide="arrow-down-to-line"></i><span class="hide-sm">Topo</span></button>
@@ -606,6 +803,34 @@
                     <button class="tool-btn" id="btnWireframe" title="Alternar Wireframe"><i data-lucide="grid-3x3"></i><span class="hide-sm">Wireframe</span></button>
                     <button class="tool-btn" id="btnSection" title="Plano de Corte"><i data-lucide="scissors"></i><span class="hide-sm">Corte</span></button>
                     <button class="tool-btn" id="btnMeasure" title="Medir Distância (2 cliques)"><i data-lucide="ruler"></i><span class="hide-sm">Medir</span></button>
+                </div>
+
+                <!-- Cubo de Vistas estilo Revit (Modo Apresentação - Isométrico) -->
+                <div class="viewcube-widget" id="viewcubeWidget" aria-label="Cubo de orientação 3D">
+                    <button type="button" class="viewcube-home" id="btnViewcubeHome" title="Vista Isométrica Inicial">
+                        <i data-lucide="home"></i>
+                    </button>
+                    <div class="viewcube-compass" id="viewcubeCompass">
+                        <span class="vc-dir vc-n">N</span>
+                        <span class="vc-dir vc-l">L</span>
+                        <span class="vc-dir vc-s">S</span>
+                        <span class="vc-dir vc-o">O</span>
+                    </div>
+                    <div class="viewcube-scene">
+                        <div class="viewcube" id="viewcubeCube"></div>
+                    </div>
+                </div>
+
+                <!-- Barra Simplificada (Modo Apresentação no Card) -->
+                <div class="showcase-toolbar" id="showcaseToolbar">
+                    <button type="button" class="showcase-btn active" id="btnPresetIso" title="Vista Isométrica 3D">
+                        <i data-lucide="box"></i>
+                        <span>Isométrico</span>
+                    </button>
+                    <button type="button" class="showcase-btn" id="btnPresetPlan" title="Vista em Planta (corte a 1,50 m + vista superior)">
+                        <i data-lucide="layout-template"></i>
+                        <span>Vista em Planta</span>
+                    </button>
                 </div>
             </div>
 
@@ -657,6 +882,17 @@
         const sectionBar = document.getElementById('sectionBar');
         const sectionSlider = document.getElementById('sectionSlider');
         const sectionValue = document.getElementById('sectionValue');
+        const viewcubeWidget = document.getElementById('viewcubeWidget');
+        const viewcubeCube = document.getElementById('viewcubeCube');
+        const viewcubeCompass = document.getElementById('viewcubeCompass');
+        const btnPresetIso = document.getElementById('btnPresetIso');
+        const btnPresetPlan = document.getElementById('btnPresetPlan');
+        const initialParams = new URLSearchParams(window.location.search);
+        const showcaseMode = initialParams.get('showcase') === '1';
+
+        if (showcaseMode) {
+            document.body.classList.add('showcase-mode');
+        }
 
         // --- Three.js Setup ---
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
@@ -695,6 +931,9 @@
         scene.add(modelGroup);
 
         let modelBounds = new THREE.Box3();
+        let floorBaseY = 0;
+        let activeShowcasePreset = 'iso';
+        let cameraAnimId = null;
         let allMeshes = [];
         let expressIndex = new Map(); // expressID -> { expressID, typeName, name, meshes[] }
         let categoryIndex = new Map(); // typeName -> Set<expressID>
@@ -743,10 +982,32 @@
         new ResizeObserver(resizeRenderer).observe(viewport);
         resizeRenderer();
 
+        controls.addEventListener('start', () => {
+            if (cameraAnimId !== null) {
+                cancelAnimationFrame(cameraAnimId);
+                cameraAnimId = null;
+            }
+        });
+
+        function syncViewCube() {
+            if (!showcaseMode || !viewcubeCube || activeShowcasePreset !== 'iso') return;
+            camera.updateMatrixWorld();
+            const e = camera.matrixWorldInverse.elements;
+            viewcubeCube.style.transform = `matrix3d(${e[0]},${-e[1]},${e[2]},0,${-e[4]},${e[5]},${-e[6]},0,${e[8]},${-e[9]},${e[10]},0,0,0,0,1)`;
+
+            if (viewcubeCompass) {
+                const dx = camera.position.x - controls.target.x;
+                const dz = camera.position.z - controls.target.z;
+                const deg = (Math.atan2(dx, dz) * 180) / Math.PI;
+                viewcubeCompass.style.transform = `rotate(${-deg}deg)`;
+            }
+        }
+
         function animate() {
             requestAnimationFrame(animate);
             controls.update();
             renderer.render(scene, camera);
+            syncViewCube();
         }
         animate();
 
@@ -854,9 +1115,15 @@
                 // Center grid & fit camera
                 modelBounds.setFromObject(modelGroup);
                 const center = modelBounds.getCenter(new THREE.Vector3());
-                gridHelper.position.set(center.x, modelBounds.min.y, center.z);
+                floorBaseY = computeFloorBaseY();
+                gridHelper.position.set(center.x, floorBaseY - 0.01, center.z);
                 updateSectionBounds();
-                fitCamera('iso');
+
+                if (showcaseMode) {
+                    applyShowcasePreset('iso', false);
+                } else {
+                    fitCamera('iso');
+                }
 
                 dropzone.classList.add('hidden');
                 hudStatus.style.display = 'flex';
@@ -874,7 +1141,179 @@
             }
         }
 
-        // --- Camera & Views ---
+        // --- Camera, Showcase Presets & Revit ViewCube ---
+        function computeFloorBaseY() {
+            if (modelBounds.isEmpty()) return 0;
+            const minY = modelBounds.min.y;
+            let bestSlabTopY = null;
+            const tempBox = new THREE.Box3();
+            allMeshes.forEach(m => {
+                if (m.userData?.typeName === 'IFCSLAB') {
+                    tempBox.setFromObject(m);
+                    if (tempBox.min.y <= minY + 0.45 && tempBox.max.y <= minY + 0.65) {
+                        if (bestSlabTopY === null || tempBox.max.y > bestSlabTopY) {
+                            bestSlabTopY = tempBox.max.y;
+                        }
+                    }
+                }
+            });
+            return bestSlabTopY !== null ? bestSlabTopY : minY;
+        }
+
+        function animateCameraTo(targetPos, targetLookAt, duration = 420) {
+            if (cameraAnimId !== null) {
+                cancelAnimationFrame(cameraAnimId);
+                cameraAnimId = null;
+            }
+            const startPos = camera.position.clone();
+            const startTarget = controls.target.clone();
+            const startTime = performance.now();
+            const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+            const step = (now) => {
+                const t = Math.min((now - startTime) / duration, 1);
+                const k = easeOutCubic(t);
+                camera.position.lerpVectors(startPos, targetPos, k);
+                controls.target.lerpVectors(startTarget, targetLookAt, k);
+                controls.update();
+                if (t < 1) {
+                    cameraAnimId = requestAnimationFrame(step);
+                } else {
+                    cameraAnimId = null;
+                }
+            };
+            cameraAnimId = requestAnimationFrame(step);
+        }
+
+        function moveCameraToDirection(dx, dy, dz, distFactor = 1.45, animateCam = true) {
+            if (modelBounds.isEmpty()) return;
+            const center = modelBounds.getCenter(new THREE.Vector3());
+            const size = modelBounds.getSize(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z, 1);
+            const dist = maxDim * distFactor;
+
+            const dir = new THREE.Vector3(dx, dy, dz);
+            if (Math.hypot(dir.x, dir.z) < 0.001) {
+                dir.z = 0.001;
+            }
+            dir.normalize();
+
+            const targetPos = center.clone().addScaledVector(dir, dist);
+            camera.near = Math.max(maxDim * 0.001, 0.05);
+            camera.far = maxDim * 50;
+            camera.updateProjectionMatrix();
+
+            if (animateCam) {
+                animateCameraTo(targetPos, center, 420);
+            } else {
+                camera.position.copy(targetPos);
+                controls.target.copy(center);
+                controls.update();
+            }
+        }
+
+        function applyShowcasePreset(preset, animateCam = true) {
+            activeShowcasePreset = preset === 'plan' ? 'plan' : 'iso';
+            const isPlan = activeShowcasePreset === 'plan';
+
+            if (btnPresetIso) btnPresetIso.classList.toggle('active', !isPlan);
+            if (btnPresetPlan) btnPresetPlan.classList.toggle('active', isPlan);
+            if (viewcubeWidget) viewcubeWidget.classList.toggle('visible', !isPlan);
+
+            if (isPlan) {
+                sectionActive = true;
+                const cutY = Math.min(floorBaseY + 1.50, modelBounds.max.y - 0.15);
+                clipPlane.constant = cutY;
+                allMeshes.forEach(m => {
+                    m.material.clippingPlanes = [clipPlane];
+                    m.material.needsUpdate = true;
+                });
+                moveCameraToDirection(0, 1, 0.001, 1.08, animateCam);
+            } else {
+                sectionActive = false;
+                allMeshes.forEach(m => {
+                    m.material.clippingPlanes = [];
+                    m.material.needsUpdate = true;
+                });
+                moveCameraToDirection(0.74, 0.52, 0.74, 1.42, animateCam);
+            }
+        }
+
+        function buildViewCube() {
+            if (!viewcubeCube) return;
+            const faces = [
+                {
+                    cls: 'vc-face-front', label: 'FRENTE',
+                    center: [0, 0, 1],
+                    tl: [-1, 1, 1], tr: [1, 1, 1], bl: [-1, -1, 1], br: [1, -1, 1],
+                    t: [0, 1, 1], b: [0, -1, 1], l: [-1, 0, 1], r: [1, 0, 1]
+                },
+                {
+                    cls: 'vc-face-back', label: 'TRÁS',
+                    center: [0, 0, -1],
+                    tl: [1, 1, -1], tr: [-1, 1, -1], bl: [1, -1, -1], br: [-1, -1, -1],
+                    t: [0, 1, -1], b: [0, -1, -1], l: [1, 0, -1], r: [-1, 0, -1]
+                },
+                {
+                    cls: 'vc-face-right', label: 'DIREITA',
+                    center: [1, 0, 0],
+                    tl: [1, 1, 1], tr: [1, 1, -1], bl: [1, -1, 1], br: [1, -1, -1],
+                    t: [1, 1, 0], b: [1, -1, 0], l: [1, 0, 1], r: [1, 0, -1]
+                },
+                {
+                    cls: 'vc-face-left', label: 'ESQUERDA',
+                    center: [-1, 0, 0],
+                    tl: [-1, 1, -1], tr: [-1, 1, 1], bl: [-1, -1, -1], br: [-1, -1, 1],
+                    t: [-1, 1, 0], b: [-1, -1, 0], l: [-1, 0, -1], r: [-1, 0, 1]
+                },
+                {
+                    cls: 'vc-face-top', label: 'SUPERIOR',
+                    center: [0, 1, 0],
+                    tl: [-1, 1, -1], tr: [1, 1, -1], bl: [-1, 1, 1], br: [1, 1, 1],
+                    t: [0, 1, -1], b: [0, 1, 1], l: [-1, 1, 0], r: [1, 1, 0]
+                },
+                {
+                    cls: 'vc-face-bottom', label: 'INFERIOR',
+                    center: [0, -1, 0],
+                    tl: [-1, -1, 1], tr: [1, -1, 1], bl: [-1, -1, -1], br: [1, -1, -1],
+                    t: [0, -1, 1], b: [0, -1, -1], l: [-1, -1, 0], r: [1, -1, 0]
+                }
+            ];
+
+            const makeSpot = (spotCls, vec, factor, titleText) =>
+                `<button type="button" class="vc-hotspot ${spotCls}" data-dir="${vec.join(',')}" data-dist="${factor}" title="${titleText}"></button>`;
+
+            viewcubeCube.innerHTML = faces.map(f => `
+                <div class="vc-face ${f.cls}">
+                    <span class="vc-label">${f.label}</span>
+                    ${makeSpot('vc-center', f.center, 1.25, `Vista ${f.label}`)}
+                    ${makeSpot('vc-corner vc-tl', f.tl, 1.42, 'Vista Isométrica')}
+                    ${makeSpot('vc-corner vc-tr', f.tr, 1.42, 'Vista Isométrica')}
+                    ${makeSpot('vc-corner vc-bl', f.bl, 1.42, 'Vista Isométrica')}
+                    ${makeSpot('vc-corner vc-br', f.br, 1.42, 'Vista Isométrica')}
+                    ${makeSpot('vc-edge-t', f.t, 1.35, 'Orbitar 45°')}
+                    ${makeSpot('vc-edge-b', f.b, 1.35, 'Orbitar 45°')}
+                    ${makeSpot('vc-edge-l', f.l, 1.35, 'Orbitar 45°')}
+                    ${makeSpot('vc-edge-r', f.r, 1.35, 'Orbitar 45°')}
+                </div>
+            `).join('');
+
+            viewcubeCube.querySelectorAll('.vc-hotspot').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const [x, y, z] = btn.dataset.dir.split(',').map(Number);
+                    const factor = Number(btn.dataset.dist) || 1.4;
+                    moveCameraToDirection(x, y, z, factor, true);
+                });
+            });
+        }
+        buildViewCube();
+
+        if (btnPresetIso) btnPresetIso.onclick = () => applyShowcasePreset('iso', true);
+        if (btnPresetPlan) btnPresetPlan.onclick = () => applyShowcasePreset('plan', true);
+        const btnViewcubeHome = document.getElementById('btnViewcubeHome');
+        if (btnViewcubeHome) btnViewcubeHome.onclick = () => applyShowcasePreset('iso', true);
+
         function fitCamera(view = 'iso') {
             if (modelBounds.isEmpty()) return;
             const center = modelBounds.getCenter(new THREE.Vector3());
@@ -953,6 +1392,7 @@
         });
 
         canvas.addEventListener('pointerup', (e) => {
+            if (showcaseMode) return;
             const distMoved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
             if (distMoved > 5 || allMeshes.length === 0) return;
 

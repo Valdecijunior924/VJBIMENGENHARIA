@@ -2,5 +2,6 @@ _backup_versoes_anteriores/
 graft/
 AGENTS.md
 *.ifc.js
+*.pdf.js
 .DS_Store
 Thumbs.db
