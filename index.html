@@ -268,12 +268,12 @@
 
     <div class="section-divider"></div>
 
-    <!-- PORTFÓLIO ENXUTO: SOMENTE O PROJETO DA CASA FINANCIADA -->
+    <!-- PORTFÓLIO -->
     <section id="portfolio" class="section container">
         <div class="section-header animate-on-scroll">
             <span class="text-primary">Projetos</span>
             <h2>Portfólio</h2>
-            <p class="section-description">Abra o projeto abaixo para explorar o modelo 3D (IFC) e consultar as pranchas técnicas em PDF.</p>
+            <p class="section-description">Abra os projetos abaixo para explorar os modelos 3D (IFC) e consultar as pranchas técnicas.</p>
         </div>
 
         <div class="portfolio-showcase animate-on-scroll delay-1">
@@ -305,6 +305,35 @@
                         <button type="button" class="btn btn-outline-dark btn-featured-pdf" onclick="event.stopPropagation(); openProjectModal('casaFinanciada53', 'pdf')">
                             <i data-lucide="file-text"></i>
                             <span>Ver pranchas PDF</span>
+                        </button>
+                    </div>
+                </div>
+            </article>
+
+            <article class="project-card-featured reveal delay-1" onclick="openProjectModal('terraplenagemTamboril', '3d')">
+                <div class="featured-card-media">
+                    <img src="LOTEAMENTO.jpg" alt="Terraplenagem — Loteamento Tamboril">
+                    <span class="card-badge-category"><i data-lucide="mountain"></i> Infraestrutura Civil 3D</span>
+                </div>
+
+                <div class="featured-card-body">
+                    <div class="featured-card-top">
+                        <span class="featured-eyebrow">Terraplenagem em BIM • Civil 3D</span>
+                        <h3>Terraplenagem — Loteamento Tamboril</h3>
+                        <p class="featured-summary">Modelagem de superfície acabada em Civil 3D (IFC 4.3) com platôs, vias e greides compatibilizados, abrangendo ~9.420 m² e 4,50 m de desnível.</p>
+                    </div>
+
+                    <div class="featured-disciplines">
+                        <span class="disc-chip ready"><i data-lucide="box"></i> Terraplenagem · IFC 3D</span>
+                        <span class="disc-chip"><i data-lucide="layers"></i> Civil 3D 2026</span>
+                        <span class="disc-chip"><i data-lucide="compass"></i> IFC 4.3</span>
+                        <span class="disc-chip"><i data-lucide="map-pin"></i> SIRGAS 2000</span>
+                    </div>
+
+                    <div class="featured-card-actions">
+                        <button type="button" class="btn btn-primary btn-featured-3d" onclick="event.stopPropagation(); openProjectModal('terraplenagemTamboril', '3d')">
+                            <i data-lucide="box"></i>
+                            <span>Abrir modelo 3D (IFC)</span>
                         </button>
                     </div>
                 </div>

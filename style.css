@@ -669,6 +669,9 @@ body.cursor-hidden .cursor-outline {
 .portfolio-showcase {
     max-width: 960px;
     margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
 }
 
 .project-card-featured {
@@ -1539,6 +1542,9 @@ body.modal-open {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     gap: 8px;
     align-items: center;
+}
+.modal-action-footer.single-action {
+    grid-template-columns: 1fr;
 }
 
 .btn-pdf-modal {

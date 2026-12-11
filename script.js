@@ -307,10 +307,31 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 }
             ]
+        },
+        terraplenagemTamboril: {
+            id: 'terraplenagemTamboril',
+            title: "Terraplenagem — Loteamento Tamboril",
+            category: "Infraestrutura Civil 3D",
+            images: [],
+            ifcUrl: "ifc/terraplenagem-tamboril/terraplenagem.ifc",
+            pdfUrl: "",
+            tags: ["Terraplenagem", "Civil 3D 2026", "IFC 4.3", "SIRGAS 2000"],
+            specs: {
+                software: "Autodesk Civil 3D 2026",
+                location: "~9.420 m² (84,7 × 111,2 m)",
+                discipline: "Terraplenagem (Superfície TIN)",
+                status: "Modelo IFC 4.3 Navegável"
+            },
+            description: "Superfície acabada de terraplenagem (PLATAFORMA ACABADA) desenvolvida em Autodesk Civil 3D 2026 e exportada em IFC 4.3, com leitura tridimensional de platôs, vias, taludes e variação altimétrica de 311,50 m a 316,00 m.",
+            highlights: [
+                "Superfície TIN acabada (PLATAFORMA ACABADA) com estilo de curvas de nível a cada 0,10 m.",
+                "Georreferenciamento em SIRGAS 2000 / UTM Zona 24S, abrangendo 84,72 m × 111,21 m e desnível total de 4,50 m (cota 311,50 m a 316,00 m).",
+                "Visualização 3D com gradiente hipsométrico por elevação e linhas de contorno dos platôs e vias."
+            ]
         }
     };
 
-    const projectOrder = ['casaFinanciada53'];
+    const projectOrder = ['casaFinanciada53', 'terraplenagemTamboril'];
 
     /* 5. MODAL DE PROJETO (4 DISCIPLINAS + IFC E PDF IN-PAGE) */
     let currentProjectId = 'casaFinanciada53';
@@ -431,11 +452,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (descEl) descEl.textContent = ctx.description;
 
         const hasPdf = Boolean(ctx.pdfUrl && ctx.pdfUrl !== '#');
+        const showPdfAction = hasPdf || Boolean(ctx.discipline);
         const pdfBtn = document.getElementById('modalPdfLink');
+        const actionFooter = document.querySelector('.modal-action-footer');
         if (pdfBtn) {
+            pdfBtn.style.display = showPdfAction ? 'inline-flex' : 'none';
             pdfBtn.classList.toggle('is-disabled', !hasPdf);
             const pdfSpan = pdfBtn.querySelector('span');
             if (pdfSpan) pdfSpan.textContent = hasPdf ? 'Pranchas (PDF)' : 'PDF em breve';
+        }
+        if (actionFooter) {
+            actionFooter.classList.toggle('single-action', !showPdfAction);
         }
 
         const hasIfc = Boolean(ctx.ifcUrl && ctx.ifcUrl !== '#');
@@ -444,6 +471,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const dotPdf = document.getElementById('stagePdfDot');
         if (dotPdf) dotPdf.classList.toggle('visible', hasPdf);
+
+        const tabPdf = document.getElementById('stageTabPdf');
+        if (tabPdf) tabPdf.style.display = showPdfAction ? 'inline-flex' : 'none';
 
         const tabPhotos = document.getElementById('stageTabPhotos');
         if (tabPhotos) tabPhotos.style.display = ctx.images.length ? 'inline-flex' : 'none';
@@ -524,6 +554,9 @@ document.addEventListener('DOMContentLoaded', () => {
         let targetMode = mode;
         if (targetMode === 'photos' && !ctx.images.length) {
             targetMode = ctx.pdfUrl && ctx.pdfUrl !== '#' && !ctx.ifcUrl ? 'pdf' : '3d';
+        }
+        if (targetMode === 'pdf' && !ctx.pdfUrl && !ctx.discipline) {
+            targetMode = '3d';
         }
         currentModalViewMode = (targetMode === '3d' || targetMode === 'pdf') ? targetMode : 'photos';
 

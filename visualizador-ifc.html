@@ -733,6 +733,82 @@
                 top: 6px;
                 right: 6px;
             }
+            .showcase-toolbar {
+                bottom: 0.65rem;
+                gap: 0.2rem;
+                padding: 0.28rem;
+                max-width: calc(100% - 1rem);
+            }
+            .showcase-btn {
+                height: 30px;
+                padding: 0 0.55rem;
+                gap: 0.3rem;
+                font-size: 0.72rem;
+            }
+            .showcase-btn svg {
+                width: 13px;
+                height: 13px;
+            }
+        }
+
+        /* Legenda altimétrica e controle de relevo para terrenos (Civil 3D) */
+        .terrain-legend {
+            position: absolute;
+            top: 3.35rem;
+            left: 1rem;
+            display: none;
+            flex-direction: column;
+            gap: 0.35rem;
+            padding: 0.55rem 0.75rem;
+            background: rgba(15, 16, 20, 0.86);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            font-size: 0.72rem;
+            color: #e4e4e7;
+            z-index: 14;
+            pointer-events: none;
+            min-width: 172px;
+        }
+        body.showcase-mode .terrain-legend {
+            top: 12px;
+            left: 12px;
+        }
+        .terrain-legend.visible {
+            display: flex;
+        }
+        .terrain-legend-title {
+            font-weight: 700;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #d4d4d8;
+            display: flex;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .terrain-legend-bar {
+            height: 7px;
+            width: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #5f7d6e 0%, #9bb08a 38%, #cfa76e 72%, #efe7da 100%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .terrain-legend-scale {
+            display: flex;
+            justify-content: space-between;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            color: #fafafa;
+            font-size: 0.7rem;
+        }
+        .showcase-sep {
+            width: 1px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.14);
+            margin: 0 0.15rem;
+            display: none;
         }
     </style>
 </head>
@@ -775,6 +851,19 @@
                     <div class="hud-pill" id="hudMeasure" style="display:none;">Distância: <strong id="hudMeasureVal">—</strong></div>
                 </div>
 
+                <!-- Legenda altimétrica para superfícies Civil 3D -->
+                <div class="terrain-legend" id="terrainLegend" aria-hidden="true">
+                    <div class="terrain-legend-title">
+                        <span>Elevação (Cota)</span>
+                        <span id="terrainDeltaLabel">Δ —</span>
+                    </div>
+                    <div class="terrain-legend-bar"></div>
+                    <div class="terrain-legend-scale">
+                        <span id="terrainMinLabel">—</span>
+                        <span id="terrainMaxLabel">—</span>
+                    </div>
+                </div>
+
                 <div class="error-banner" id="errorBanner"></div>
 
                 <!-- Dropzone Inicial -->
@@ -784,7 +873,7 @@
                             <i data-lucide="box"></i>
                         </div>
                         <h2>Visualizador IFC 3D</h2>
-                        <p>Arraste um arquivo <strong>.ifc</strong> (IFC2x3 ou IFC4) aqui ou selecione do seu dispositivo para inspecionar o modelo BIM em 3D.</p>
+                        <p>Arraste um arquivo <strong>.ifc</strong> (IFC2x3, IFC4 ou IFC4.3) aqui ou selecione do seu dispositivo para inspecionar o modelo BIM em 3D.</p>
                         <button class="btn-v primary" id="dzSelectBtn" style="margin:0 auto; height:42px; padding:0 1.4rem; font-size:0.9rem;">
                             <i data-lucide="folder-open"></i>
                             <span>Selecionar arquivo .ifc</span>
@@ -815,6 +904,7 @@
                     <button class="tool-btn" id="btnViewFront" title="Vista Frontal"><i data-lucide="square"></i><span class="hide-sm">Frente</span></button>
                     <button class="tool-btn" id="btnFit" title="Enquadrar Modelo"><i data-lucide="maximize-2"></i><span class="hide-sm">Enquadrar</span></button>
                     <div class="tool-sep"></div>
+                    <button class="tool-btn" id="btnTerrainColor" title="Alternar Relevo / Cor Neutra" style="display:none;"><i data-lucide="mountain"></i><span class="hide-sm">Relevo</span></button>
                     <button class="tool-btn" id="btnWireframe" title="Alternar Wireframe"><i data-lucide="grid-3x3"></i><span class="hide-sm">Wireframe</span></button>
                     <button class="tool-btn" id="btnSection" title="Plano de Corte"><i data-lucide="scissors"></i><span class="hide-sm">Corte</span></button>
                     <button class="tool-btn" id="btnMeasure" title="Medir Distância (2 cliques)"><i data-lucide="ruler"></i><span class="hide-sm">Medir</span></button>
@@ -845,6 +935,11 @@
                     <button type="button" class="showcase-btn" id="btnPresetPlan" title="Vista em Planta (corte a 1,50 m + vista superior)">
                         <i data-lucide="layout-template"></i>
                         <span>Vista em Planta</span>
+                    </button>
+                    <div class="showcase-sep" id="showcaseTerrainSep"></div>
+                    <button type="button" class="showcase-btn active" id="btnPresetTerrainMode" title="Alternar coloração por elevação (relevo)" style="display:none;">
+                        <i data-lucide="mountain"></i>
+                        <span>Relevo</span>
                     </button>
                 </div>
             </div>
@@ -902,6 +997,13 @@
         const viewcubeCompass = document.getElementById('viewcubeCompass');
         const btnPresetIso = document.getElementById('btnPresetIso');
         const btnPresetPlan = document.getElementById('btnPresetPlan');
+        const btnPresetTerrainMode = document.getElementById('btnPresetTerrainMode');
+        const showcaseTerrainSep = document.getElementById('showcaseTerrainSep');
+        const btnTerrainColor = document.getElementById('btnTerrainColor');
+        const terrainLegend = document.getElementById('terrainLegend');
+        const terrainMinLabel = document.getElementById('terrainMinLabel');
+        const terrainMaxLabel = document.getElementById('terrainMaxLabel');
+        const terrainDeltaLabel = document.getElementById('terrainDeltaLabel');
         const initialParams = new URLSearchParams(window.location.search);
         const showcaseMode = initialParams.get('showcase') === '1';
 
@@ -913,6 +1015,8 @@
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.localClippingEnabled = true;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.12;
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 5000);
@@ -923,15 +1027,16 @@
         controls.dampingFactor = 0.08;
 
         // Lighting
-        scene.add(new THREE.HemisphereLight(0xdbeafe, 0x27272a, 1.1));
-        const sun1 = new THREE.DirectionalLight(0xffffff, 1.2);
+        scene.add(new THREE.HemisphereLight(0xf1f5f9, 0x475569, 1.35));
+        scene.add(new THREE.AmbientLight(0xffffff, 0.28));
+        const sun1 = new THREE.DirectionalLight(0xffffff, 1.3);
         sun1.position.set(30, 50, 25);
         scene.add(sun1);
-        const sun2 = new THREE.DirectionalLight(0x93c5fd, 0.45);
+        const sun2 = new THREE.DirectionalLight(0xdbeafe, 0.65);
         sun2.position.set(-30, 20, -25);
         scene.add(sun2);
 
-        const gridHelper = new THREE.GridHelper(60, 60, 0x3f3f46, 0x27272a);
+        let gridHelper = new THREE.GridHelper(60, 60, 0x3f3f46, 0x27272a);
         scene.add(gridHelper);
 
         const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 10000);
@@ -945,11 +1050,30 @@
         let modelGroup = new THREE.Group();
         scene.add(modelGroup);
 
+        const TERRAIN_TYPES = new Set([
+            'IFCGEOGRAPHICELEMENT',
+            'IFCSITE',
+            'IFCEARTHWORKSCUT',
+            'IFCEARTHWORKSFILL',
+            'IFCEARTHWORKSELEMENT',
+            'IFCROAD',
+            'IFCROADPART'
+        ]);
+        const HYPSOMETRY_STOPS = [
+            { t: 0.00, color: new THREE.Color(0x5f7d6e) },
+            { t: 0.38, color: new THREE.Color(0x9bb08a) },
+            { t: 0.72, color: new THREE.Color(0xcfa76e) },
+            { t: 1.00, color: new THREE.Color(0xefe7da) }
+        ];
+
         let modelBounds = new THREE.Box3();
         let floorBaseY = 0;
         let activeShowcasePreset = 'iso';
         let cameraAnimId = null;
         let allMeshes = [];
+        let terrainEdgeLines = [];
+        let isTerrainModel = false;
+        let terrainColorMode = 'hypsometry';
         let expressIndex = new Map(); // expressID -> { expressID, typeName, name, meshes[] }
         let categoryIndex = new Map(); // typeName -> Set<expressID>
         let selectedExpressID = null;
@@ -1026,6 +1150,207 @@
         }
         animate();
 
+        function disposeModelGroup() {
+            while (modelGroup.children.length) {
+                const child = modelGroup.children[0];
+                child.traverse(obj => {
+                    if (obj.geometry) obj.geometry.dispose();
+                    if (obj.material) {
+                        if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+                        else obj.material.dispose();
+                    }
+                });
+                modelGroup.remove(child);
+            }
+            allMeshes = [];
+            terrainEdgeLines = [];
+            isTerrainModel = false;
+            if (terrainLegend) terrainLegend.classList.remove('visible');
+            if (btnPresetTerrainMode) btnPresetTerrainMode.style.display = 'none';
+            if (showcaseTerrainSep) showcaseTerrainSep.style.display = 'none';
+            if (btnTerrainColor) btnTerrainColor.style.display = 'none';
+        }
+
+        function updateGridToModel(maxDim, center, baseY) {
+            if (gridHelper) {
+                scene.remove(gridHelper);
+                if (gridHelper.geometry) gridHelper.geometry.dispose();
+                if (gridHelper.material) gridHelper.material.dispose();
+            }
+            const gridSize = Math.max(40, Math.ceil((maxDim * 1.8) / 10) * 10);
+            const divisions = Math.min(80, Math.max(24, Math.round(gridSize / 2)));
+            gridHelper = new THREE.GridHelper(gridSize, divisions, 0x3f3f46, 0x27272a);
+            gridHelper.position.set(center.x, baseY - 0.02, center.z);
+            scene.add(gridHelper);
+
+            const lightScale = Math.max(1, maxDim / 35);
+            sun1.position.set(center.x + 30 * lightScale, center.y + 50 * lightScale, center.z + 25 * lightScale);
+            sun2.position.set(center.x - 30 * lightScale, center.y + 20 * lightScale, center.z - 25 * lightScale);
+        }
+
+        function sampleHypsometryColor(t, outColor) {
+            const clamped = Math.max(0, Math.min(1, t));
+            for (let i = 0; i < HYPSOMETRY_STOPS.length - 1; i++) {
+                const a = HYPSOMETRY_STOPS[i];
+                const b = HYPSOMETRY_STOPS[i + 1];
+                if (clamped <= b.t) {
+                    const localT = (clamped - a.t) / Math.max(1e-6, b.t - a.t);
+                    return outColor.copy(a.color).lerp(b.color, localT);
+                }
+            }
+            return outColor.copy(HYPSOMETRY_STOPS[HYPSOMETRY_STOPS.length - 1].color);
+        }
+
+        async function parseIfcTerrainElevationBounds(api) {
+            if (!api || currentModelID === null) return null;
+            const seenExpressIds = new Set();
+            for (const m of allMeshes) {
+                if (!m.userData?.isTerrain || seenExpressIds.has(m.userData.expressID)) continue;
+                seenExpressIds.add(m.userData.expressID);
+                try {
+                    const psets = await api.properties.getPropertySets(currentModelID, m.userData.expressID, true);
+                    if (!Array.isArray(psets)) continue;
+                    for (const pset of psets) {
+                        const props = pset?.HasProperties || pset?.Quantities || [];
+                        for (const p of props) {
+                            if (p?.Name?.value !== 'Bounds') continue;
+                            const val = String(p?.NominalValue?.value || '');
+                            const match = val.match(/\(\([^,]+,[^,]+,([-\d.eE]+)\),\([^,]+,[^,]+,([-\d.eE]+)\)\)/);
+                            if (match) {
+                                const z1 = Number(match[1]);
+                                const z2 = Number(match[2]);
+                                if (Number.isFinite(z1) && Number.isFinite(z2)) {
+                                    return [Math.min(z1, z2), Math.max(z1, z2)];
+                                }
+                            }
+                        }
+                    }
+                } catch (_) {}
+            }
+            return null;
+        }
+
+        function formatMetersPt(val) {
+            return `${val.toFixed(2).replace('.', ',')} m`;
+        }
+
+        function applyTerrainStyle() {
+            const useHypsometry = isTerrainModel && terrainColorMode === 'hypsometry';
+            allMeshes.forEach(m => {
+                if (!m.userData?.isTerrain) return;
+                const mat = m.userData.baseMaterial || m.material;
+                if (useHypsometry && m.userData.hasHypsometry) {
+                    mat.vertexColors = true;
+                    mat.color.setHex(0xffffff);
+                } else {
+                    mat.vertexColors = false;
+                    mat.color.copy(m.userData.baseColor || new THREE.Color(0xcbc5ba));
+                }
+                mat.needsUpdate = true;
+                if (savedMaterials.has(m)) {
+                    savedMaterials.set(m, mat);
+                }
+            });
+
+            if (btnPresetTerrainMode) {
+                btnPresetTerrainMode.classList.toggle('active', useHypsometry);
+                const span = btnPresetTerrainMode.querySelector('span');
+                if (span) span.textContent = useHypsometry ? 'Relevo' : 'Neutro';
+            }
+            if (btnTerrainColor) {
+                btnTerrainColor.classList.toggle('active', useHypsometry);
+                const span = btnTerrainColor.querySelector('span');
+                if (span) span.textContent = useHypsometry ? 'Relevo' : 'Neutro';
+            }
+            if (terrainLegend) {
+                terrainLegend.classList.toggle('visible', useHypsometry);
+            }
+        }
+
+        async function configureTerrainVisuals(api) {
+            const terrainMeshes = allMeshes.filter(m => m.userData?.isTerrain);
+            isTerrainModel = allMeshes.length > 0 && (terrainMeshes.length / allMeshes.length) >= 0.7;
+
+            if (!isTerrainModel) {
+                if (btnPresetPlan) {
+                    const span = btnPresetPlan.querySelector('span');
+                    if (span) span.textContent = 'Vista em Planta';
+                    btnPresetPlan.title = 'Vista em Planta (corte a 1,50 m + vista superior)';
+                }
+                if (btnPresetTerrainMode) btnPresetTerrainMode.style.display = 'none';
+                if (showcaseTerrainSep) showcaseTerrainSep.style.display = 'none';
+                if (btnTerrainColor) btnTerrainColor.style.display = 'none';
+                if (terrainLegend) terrainLegend.classList.remove('visible');
+                return;
+            }
+
+            modelGroup.updateMatrixWorld(true);
+            const tempVert = new THREE.Vector3();
+            let worldMinY = Infinity;
+            let worldMaxY = -Infinity;
+
+            terrainMeshes.forEach(mesh => {
+                const pos = mesh.geometry.getAttribute('position');
+                if (!pos) return;
+                for (let i = 0; i < pos.count; i++) {
+                    tempVert.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+                    if (tempVert.y < worldMinY) worldMinY = tempVert.y;
+                    if (tempVert.y > worldMaxY) worldMaxY = tempVert.y;
+                }
+            });
+
+            const spanY = Math.max(0.01, worldMaxY - worldMinY);
+            const tmpColor = new THREE.Color();
+
+            terrainMeshes.forEach(mesh => {
+                const pos = mesh.geometry.getAttribute('position');
+                if (!pos) return;
+                const colors = new Float32Array(pos.count * 3);
+                for (let i = 0; i < pos.count; i++) {
+                    tempVert.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+                    const t = (tempVert.y - worldMinY) / spanY;
+                    sampleHypsometryColor(t, tmpColor);
+                    colors[i * 3] = tmpColor.r;
+                    colors[i * 3 + 1] = tmpColor.g;
+                    colors[i * 3 + 2] = tmpColor.b;
+                }
+                mesh.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+                mesh.userData.hasHypsometry = true;
+
+                const edgeGeom = new THREE.EdgesGeometry(mesh.geometry, 4);
+                const edgeMat = new THREE.LineBasicMaterial({
+                    color: 0x18181b,
+                    transparent: true,
+                    opacity: 0.24,
+                    clippingPlanes: sectionActive ? [clipPlane] : []
+                });
+                const edgeLines = new THREE.LineSegments(edgeGeom, edgeMat);
+                edgeLines.renderOrder = 2;
+                mesh.add(edgeLines);
+                terrainEdgeLines.push(edgeLines);
+            });
+
+            const realBounds = await parseIfcTerrainElevationBounds(api);
+            const dispMin = realBounds ? realBounds[0] : 0;
+            const dispMax = realBounds ? realBounds[1] : (worldMaxY - worldMinY);
+            const dispDelta = Math.max(0, dispMax - dispMin);
+            if (terrainMinLabel) terrainMinLabel.textContent = formatMetersPt(dispMin);
+            if (terrainMaxLabel) terrainMaxLabel.textContent = formatMetersPt(dispMax);
+            if (terrainDeltaLabel) terrainDeltaLabel.textContent = `Δ ${formatMetersPt(dispDelta)}`;
+
+            if (btnPresetPlan) {
+                const span = btnPresetPlan.querySelector('span');
+                if (span) span.textContent = 'Vista Superior';
+                btnPresetPlan.title = 'Vista Superior (sem corte)';
+            }
+            if (btnPresetTerrainMode) btnPresetTerrainMode.style.display = 'inline-flex';
+            if (showcaseTerrainSep) showcaseTerrainSep.style.display = 'block';
+            if (btnTerrainColor) btnTerrainColor.style.display = 'inline-flex';
+
+            terrainColorMode = 'hypsometry';
+            applyTerrainStyle();
+        }
+
         // --- Load IFC from ArrayBuffer ---
         async function loadIfcBuffer(buffer, displayName) {
             errorBanner.classList.remove('visible');
@@ -1043,13 +1368,7 @@
                     try { api.CloseModel(currentModelID); } catch (_) {}
                     currentModelID = null;
                 }
-                while (modelGroup.children.length) {
-                    const child = modelGroup.children[0];
-                    if (child.geometry) child.geometry.dispose();
-                    if (child.material) child.material.dispose();
-                    modelGroup.remove(child);
-                }
-                allMeshes = [];
+                disposeModelGroup();
                 expressIndex.clear();
                 categoryIndex.clear();
 
@@ -1061,6 +1380,7 @@
                     const expressID = mesh.expressID;
                     const typeCode = api.GetLineType(currentModelID, expressID);
                     const typeName = api.GetNameFromTypeCode(typeCode) || `IFC_${typeCode}`;
+                    const isTerrain = TERRAIN_TYPES.has(String(typeName).toUpperCase());
 
                     if (!expressIndex.has(expressID)) {
                         let elemName = '';
@@ -1086,26 +1406,44 @@
                         const vertexCount = verts.length / 6;
                         const positions = new Float32Array(vertexCount * 3);
                         const normals = new Float32Array(vertexCount * 3);
+                        let hasValidNormals = false;
                         for (let v = 0; v < vertexCount; v++) {
                             positions[v * 3] = verts[v * 6];
                             positions[v * 3 + 1] = verts[v * 6 + 1];
                             positions[v * 3 + 2] = verts[v * 6 + 2];
-                            normals[v * 3] = verts[v * 6 + 3];
-                            normals[v * 3 + 1] = verts[v * 6 + 4];
-                            normals[v * 3 + 2] = verts[v * 6 + 5];
+                            const nx = verts[v * 6 + 3];
+                            const ny = verts[v * 6 + 4];
+                            const nz = verts[v * 6 + 5];
+                            normals[v * 3] = nx;
+                            normals[v * 3 + 1] = ny;
+                            normals[v * 3 + 2] = nz;
+                            if (!hasValidNormals && v < 24 && (nx * nx + ny * ny + nz * nz) > 1e-4) {
+                                hasValidNormals = true;
+                            }
                         }
 
                         const bufferGeom = new THREE.BufferGeometry();
                         bufferGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
                         bufferGeom.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
                         bufferGeom.setIndex(new THREE.BufferAttribute(indices, 1));
+                        if (!hasValidNormals || isTerrain) {
+                            bufferGeom.computeVertexNormals();
+                        }
+
+                        const baseColor = new THREE.Color(placed.color.x, placed.color.y, placed.color.z);
+                        const lum = 0.2126 * baseColor.r + 0.7152 * baseColor.g + 0.0722 * baseColor.b;
+                        if (isTerrain && lum < 0.22) {
+                            baseColor.setHex(0xcbc5ba);
+                        } else if (!isTerrain && lum < 0.04) {
+                            baseColor.setRGB(0.14, 0.14, 0.16);
+                        }
 
                         const mat = new THREE.MeshStandardMaterial({
-                            color: new THREE.Color(placed.color.x, placed.color.y, placed.color.z),
+                            color: baseColor.clone(),
                             transparent: placed.color.w < 0.99,
                             opacity: placed.color.w,
-                            roughness: 0.65,
-                            metalness: 0.08,
+                            roughness: isTerrain ? 0.78 : 0.65,
+                            metalness: isTerrain ? 0.02 : 0.08,
                             side: THREE.DoubleSide,
                             wireframe: wireframeActive,
                             clippingPlanes: sectionActive ? [clipPlane] : []
@@ -1114,7 +1452,13 @@
                         const threeMesh = new THREE.Mesh(bufferGeom, mat);
                         const matrix = new THREE.Matrix4().fromArray(placed.flatTransformation);
                         threeMesh.applyMatrix4(matrix);
-                        threeMesh.userData = { expressID, typeName };
+                        threeMesh.userData = {
+                            expressID,
+                            typeName,
+                            isTerrain,
+                            baseColor: baseColor.clone(),
+                            baseMaterial: mat
+                        };
 
                         modelGroup.add(threeMesh);
                         allMeshes.push(threeMesh);
@@ -1127,11 +1471,14 @@
                     throw new Error('Nenhuma geometria 3D encontrada neste arquivo IFC.');
                 }
 
-                // Center grid & fit camera
+                // Center grid, apply terrain visuals & fit camera
                 modelBounds.setFromObject(modelGroup);
                 const center = modelBounds.getCenter(new THREE.Vector3());
+                const size = modelBounds.getSize(new THREE.Vector3());
+                const maxDim = Math.max(size.x, size.y, size.z, 1);
                 floorBaseY = computeFloorBaseY();
-                gridHelper.position.set(center.x, floorBaseY - 0.01, center.z);
+                await configureTerrainVisuals(api);
+                updateGridToModel(maxDim, center, floorBaseY);
                 updateSectionBounds();
 
                 if (showcaseMode) {
@@ -1163,7 +1510,7 @@
             let bestSlabTopY = null;
             const tempBox = new THREE.Box3();
             allMeshes.forEach(m => {
-                if (m.userData?.typeName === 'IFCSLAB') {
+                if (String(m.userData?.typeName || '').toUpperCase() === 'IFCSLAB') {
                     tempBox.setFromObject(m);
                     if (tempBox.min.y <= minY + 0.45 && tempBox.max.y <= minY + 0.65) {
                         if (bestSlabTopY === null || tempBox.max.y > bestSlabTopY) {
@@ -1235,7 +1582,7 @@
             if (btnPresetPlan) btnPresetPlan.classList.toggle('active', isPlan);
             if (viewcubeWidget) viewcubeWidget.classList.toggle('visible', !isPlan);
 
-            if (isPlan) {
+            if (isPlan && !isTerrainModel) {
                 sectionActive = true;
                 const cutY = Math.min(floorBaseY + 1.50, modelBounds.max.y - 0.15);
                 clipPlane.constant = cutY;
@@ -1243,12 +1590,31 @@
                     m.material.clippingPlanes = [clipPlane];
                     m.material.needsUpdate = true;
                 });
+                terrainEdgeLines.forEach(edge => {
+                    edge.material.clippingPlanes = [clipPlane];
+                    edge.material.needsUpdate = true;
+                });
                 moveCameraToDirection(0, 1, 0.001, 1.08, animateCam);
+            } else if (isPlan && isTerrainModel) {
+                sectionActive = false;
+                allMeshes.forEach(m => {
+                    m.material.clippingPlanes = [];
+                    m.material.needsUpdate = true;
+                });
+                terrainEdgeLines.forEach(edge => {
+                    edge.material.clippingPlanes = [];
+                    edge.material.needsUpdate = true;
+                });
+                moveCameraToDirection(0, 1, 0.001, 1.15, animateCam);
             } else {
                 sectionActive = false;
                 allMeshes.forEach(m => {
                     m.material.clippingPlanes = [];
                     m.material.needsUpdate = true;
+                });
+                terrainEdgeLines.forEach(edge => {
+                    edge.material.clippingPlanes = [];
+                    edge.material.needsUpdate = true;
                 });
                 moveCameraToDirection(-1, 1, 1, 1.42, animateCam);
             }
@@ -1326,6 +1692,13 @@
 
         if (btnPresetIso) btnPresetIso.onclick = () => applyShowcasePreset('iso', true);
         if (btnPresetPlan) btnPresetPlan.onclick = () => applyShowcasePreset('plan', true);
+        const toggleTerrainMode = () => {
+            if (!isTerrainModel) return;
+            terrainColorMode = terrainColorMode === 'hypsometry' ? 'neutral' : 'hypsometry';
+            applyTerrainStyle();
+        };
+        if (btnPresetTerrainMode) btnPresetTerrainMode.onclick = toggleTerrainMode;
+        if (btnTerrainColor) btnTerrainColor.onclick = toggleTerrainMode;
         const btnViewcubeHome = document.getElementById('btnViewcubeHome');
         if (btnViewcubeHome) btnViewcubeHome.onclick = () => applyShowcasePreset('iso', true);
 
@@ -1381,6 +1754,10 @@
             allMeshes.forEach(m => {
                 m.material.clippingPlanes = sectionActive ? [clipPlane] : [];
                 m.material.needsUpdate = true;
+            });
+            terrainEdgeLines.forEach(edge => {
+                edge.material.clippingPlanes = sectionActive ? [clipPlane] : [];
+                edge.material.needsUpdate = true;
             });
         };
         sectionSlider.addEventListener('input', updateSectionBounds);
@@ -1474,7 +1851,7 @@
             return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
 
-        function showProperties(entry) {
+        async function showProperties(entry) {
             const pane = document.getElementById('paneProps');
             let html = `
                 <div class="prop-group">
@@ -1493,7 +1870,8 @@
                 }
                 html += `</div>`;
 
-                const psets = ifcApi.GetPropertySets(currentModelID, entry.expressID, true);
+                const psets = await ifcApi.properties.getPropertySets(currentModelID, entry.expressID, true);
+                if (selectedExpressID !== entry.expressID) return;
                 if (Array.isArray(psets)) {
                     psets.forEach(pset => {
                         const pName = pset?.Name?.value || 'PropertySet';
@@ -1654,13 +2032,7 @@
                 try { ifcApi.CloseModel(currentModelID); } catch (_) {}
                 currentModelID = null;
             }
-            while (modelGroup.children.length) {
-                const child = modelGroup.children[0];
-                if (child.geometry) child.geometry.dispose();
-                if (child.material) child.material.dispose();
-                modelGroup.remove(child);
-            }
-            allMeshes = [];
+            disposeModelGroup();
             expressIndex.clear();
             categoryIndex.clear();
             dropzone.classList.remove('hidden');
